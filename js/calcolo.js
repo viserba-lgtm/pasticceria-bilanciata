@@ -378,3 +378,11 @@ export function costoRicetta(ricetta, db) {
   const porzioni = Number(ricetta.porzioni) || 0;
   return { righe, totale, perPorzione: porzioni ? totale / porzioni : null, mancanti: [...new Set(mancanti)] };
 }
+
+// ---------------- DIARIO DELLE PROVE ----------------
+// Media delle stelle (1-5) delle prove di una ricetta.
+export function mediaStelle(ricetta) {
+  const voti = (ricetta.prove || []).map((p) => Number(p.stelle)).filter((n) => n >= 1 && n <= 5);
+  if (!voti.length) return { media: null, numero: 0 };
+  return { media: Math.round((voti.reduce((a, b) => a + b, 0) / voti.length) * 10) / 10, numero: voti.length };
+}

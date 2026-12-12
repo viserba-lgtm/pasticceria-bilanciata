@@ -1,7 +1,7 @@
 // Prove dei calcoli: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analizza, scala, sostituzione, alternative, areaTeglia, consigliCottura, costoRicetta } from '../js/calcolo.js';
+import { analizza, scala, sostituzione, alternative, areaTeglia, consigliCottura, costoRicetta, mediaStelle } from '../js/calcolo.js';
 import { INGREDIENTI_BASE } from '../js/ingredienti.js';
 import { REGOLE_BASE } from '../js/regole.js';
 import { MODELLI } from '../js/modelli.js';
@@ -175,4 +175,9 @@ test('FOOD COST: costo per ricetta e per porzione, ml convertiti in grammi', () 
   vicino(c.perPorzione, 0.0858, 0.0001);
   assert.ok(c.mancanti.includes('Uovo intero (senza guscio)'));
   assert.ok(!c.mancanti.includes('Farina 00'));
+});
+
+test('DIARIO: media delle stelle', () => {
+  assert.deepEqual(mediaStelle({ prove: [] }), { media: null, numero: 0 });
+  assert.deepEqual(mediaStelle({ prove: [{ stelle: 5 }, { stelle: 4 }, { stelle: 4 }] }), { media: 4.3, numero: 3 });
 });

@@ -5,7 +5,7 @@ Chi usa l'app prova i dolci e li valuta con le stelle. Le valutazioni restano ne
 Chi scarica l'app vede tutti i dolci provati e quelli con le valutazioni migliori.
 
 ### Possibile percorso
-1. **Diario personale delle prove** (fattibile subito, senza server):
+1. **Diario personale delle prove** — FATTO (dicembre 2026):
    - per ogni ricetta: data della prova, stelle da 1 a 5, commento, foto facoltativa;
    - in archivio, ordinamento per stelle.
 2. **Condivisione tra utenti** (serve un servizio online):

@@ -194,3 +194,18 @@ table.regole input { min-height: 44px; padding: 6px 8px; max-width: 110px; }
 .costo-val { text-align: right; white-space: nowrap; }
 .costo-totale { font-size: 1.1rem; }
 @media (max-width: 520px) { .riga-costo { grid-template-columns: minmax(0, 1fr) 130px; } .costo-val { grid-column: 2; } }
+.stelle { color: #d99a00; letter-spacing: 1px; white-space: nowrap; }
+.stelle-card { display: flex; flex-direction: column; align-items: flex-end; }
+.media-stelle { font-size: 1.15rem; margin: 4px 0 10px; }
+.prove { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 12px; }
+.prove li { display: flex; gap: 12px; align-items: flex-start; border-top: 1px solid var(--bordo); padding-top: 12px; }
+.prove li p { margin: 4px 0; }
+.foto-prova { width: 88px; height: 88px; object-fit: cover; border-radius: 10px; flex: none; }
+.foto-prova.grande { width: 100%; height: auto; max-height: 260px; margin: 6px 0; }
+.azioni-prova { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.voto { border: none; padding: 0; margin: 6px 0 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.voto legend { font-weight: 600; margin-bottom: 4px; }
+.stella { width: 52px; height: 52px; font-size: 2.1rem; line-height: 1; border: none; background: none; color: #c9b9a6; cursor: pointer; padding: 0; }
+.stella.on { color: #d99a00; }
+#votoTxt { margin-left: 8px; }
+.conferma { font-size: 1.1rem; font-weight: 600; }

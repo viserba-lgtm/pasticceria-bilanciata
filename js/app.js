@@ -1,5 +1,5 @@
 // Interfaccia dell'app: schermate, editor della ricetta, semaforo, archivio.
-import { analizza, alternative, sostituzione, scala, areaTeglia, consigliCottura, costoRicetta } from './calcolo.js';
+import { analizza, alternative, sostituzione, scala, areaTeglia, consigliCottura, costoRicetta, mediaStelle } from './calcolo.js';
 import { CATEGORIE, FONTI, ALLERGENI, INGREDIENTI_BASE } from './ingredienti.js';
 import { STILI, TIPI, PARAMETRI, REGOLE_BASE } from './regole.js';
 import { MODELLI } from './modelli.js';
@@ -10,6 +10,9 @@ const app = $('#app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (n, d = 0) => (n == null || isNaN(n) ? '–' : Number(n).toLocaleString('it-IT', { maximumFractionDigits: d, minimumFractionDigits: 0 }));
 const euro = (n) => (n == null || isNaN(n) ? '–' : Number(n).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' }));
+const stelle = (n) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+const oggi = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const dataIt = (s) => { const [y, m, g] = String(s || '').split('-').map(Number); return y ? new Date(y, m - 1, g).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
 const STATI = { verde: { txt: 'Equilibrato', ico: '●' }, giallo: { txt: 'Da rivedere', ico: '▲' }, rosso: { txt: 'Squilibrato', ico: '■' } };
 
 let db = S.dbIngredienti();
@@ -63,7 +66,8 @@ function cardRicetta(r) {
   return `<a class="card" href="#/ricetta/${encodeURIComponent(r.id)}">
     <span class="pallino ${stato}" title="${STATI[stato].txt}">${STATI[stato].ico}</span>
     <span class="card-testo"><strong>${esc(r.nome || 'Senza nome')}</strong>
-    <small>${esc(STILI[r.stile]?.nome)} · ${esc(TIPI[r.tipo]?.nome)}</small></span></a>`;
+    <small>${esc(STILI[r.stile]?.nome)} · ${esc(TIPI[r.tipo]?.nome)}</small></span>
+    ${(() => { const m = mediaStelle(r); return m.numero ? `<span class="stelle-card" title="Media ${num(m.media, 1)} su 5"><span class="stelle">${stelle(m.media)}</span><small>${m.numero} ${m.numero === 1 ? 'prova' : 'prove'}</small></span>` : ''; })()}</a>`;
 }
 
 // ---------- Nuova ricetta
@@ -153,6 +157,8 @@ function editor(id) {
         <div class="riquadro" id="costo"></div>
         <h2>Cottura</h2>
         <div class="riquadro" id="cottura"></div>
+        <h2>Le mie prove</h2>
+        <div class="riquadro" id="prove"></div>
         <label class="campo">Note<textarea id="note" rows="4" placeholder="Procedimento, stampo, prove fatte...">${esc(R.note)}</textarea></label>
       </div>
       <div class="colonna">
@@ -188,14 +194,118 @@ function editor(id) {
     avviso('Copia creata');
     vai('#/ricetta/' + c.id);
   };
-  $('#elimina').onclick = () => {
-    if (confirm(`Eliminare "${R.nome || 'questa ricetta'}"? Non si può annullare.`)) {
-      S.eliminaRicetta(R.id);
-      avviso('Ricetta eliminata');
-      vai('#/archivio');
-    }
-  };
+  $('#elimina').onclick = () => conferma(`Eliminare "${R.nome || 'questa ricetta'}"? Non si può annullare.`, () => {
+    S.eliminaRicetta(R.id);
+    avviso('Ricetta eliminata');
+    vai('#/archivio');
+  });
+  disegnaProve();
   disegnaRighe();
+}
+
+// ---------- Diario delle prove
+function disegnaProve() {
+  const prove = [...(R.prove || [])].sort((a, b) => String(b.data).localeCompare(String(a.data)));
+  const m = mediaStelle(R);
+  $('#prove').innerHTML = `
+    ${m.numero ? `<p class="media-stelle"><span class="stelle">${stelle(m.media)}</span> <strong>${num(m.media, 1)} su 5</strong> · ${m.numero} ${m.numero === 1 ? 'prova' : 'prove'}</p>` : '<p class="nota">Non hai ancora registrato prove. Dopo aver fatto il dolce, segna com\'è venuto.</p>'}
+    <button class="btn primario largo" id="nuovaProva">⭐ Ho provato questo dolce</button>
+    <ul class="prove">${prove.map((p) => `
+      <li>
+        ${p.foto ? `<img src="${p.foto}" alt="Foto della prova del ${esc(dataIt(p.data))}" class="foto-prova">` : ''}
+        <div>
+          <div><span class="stelle">${stelle(p.stelle)}</span> <small>${esc(dataIt(p.data))}</small></div>
+          ${p.commento ? `<p>${esc(p.commento)}</p>` : ''}
+          <div class="azioni-prova"><button class="btn piccolo" data-mod="${p.id}">Modifica</button><button class="btn piccolo pericolo" data-del="${p.id}">Elimina</button></div>
+        </div>
+      </li>`).join('')}</ul>`;
+  $('#nuovaProva').onclick = () => apriProva();
+  $('#prove').querySelectorAll('[data-mod]').forEach((b) => { b.onclick = () => apriProva(R.prove.find((p) => p.id === b.dataset.mod)); });
+  $('#prove').querySelectorAll('[data-del]').forEach((b) => {
+    b.onclick = () => conferma('Eliminare questa prova?', () => {
+      R.prove = R.prove.filter((p) => p.id !== b.dataset.del);
+      S.salvaRicetta(R); disegnaProve(); avviso('Prova eliminata');
+    });
+  });
+}
+
+function apriProva(prova) {
+  const p = prova ? { ...prova } : { id: 'p' + S.nuovoId(), data: oggi(), stelle: 0, commento: '', foto: '' };
+  apriDialogo(`
+    <h2>${prova ? 'Modifica la prova' : 'Com\'è venuto?'}</h2>
+    <form id="formProva">
+      <fieldset class="voto"><legend>Voto</legend>
+        ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="stella" data-n="${n}" aria-label="${n} ${n === 1 ? 'stella' : 'stelle'}">☆</button>`).join('')}
+        <span id="votoTxt" class="nota"></span>
+      </fieldset>
+      <label class="campo">Data<input id="pData" type="date" value="${esc(p.data)}" max="${oggi()}"></label>
+      <label class="campo">Commento<textarea id="pCommento" rows="3" placeholder="Es. morbido, un po' troppo dolce, 5 minuti in più di forno">${esc(p.commento)}</textarea></label>
+      <label class="campo">Foto (facoltativa)<input id="pFoto" type="file" accept="image/*"></label>
+      <div id="pAnteprima">${p.foto ? `<img src="${p.foto}" alt="" class="foto-prova grande"><button type="button" class="btn piccolo" id="pTogliFoto">Togli la foto</button>` : ''}</div>
+      <div class="azioni"><button type="button" class="btn" data-chiudi>Annulla</button><button type="submit" class="btn primario">Salva la prova</button></div>
+    </form>`,
+  (d) => {
+    const TESTI = ['', 'Da rifare', 'Così così', 'Buono', 'Molto buono', 'Perfetto'];
+    const mostraVoto = () => {
+      d.querySelectorAll('.stella').forEach((b) => { const on = Number(b.dataset.n) <= p.stelle; b.textContent = on ? '★' : '☆'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      $('#votoTxt', d).textContent = TESTI[p.stelle] || 'Tocca le stelle';
+    };
+    d.querySelectorAll('.stella').forEach((b) => { b.onclick = () => { p.stelle = Number(b.dataset.n); mostraVoto(); }; });
+    mostraVoto();
+    const togli = () => { const t = $('#pTogliFoto', d); if (t) t.onclick = () => { p.foto = ''; $('#pAnteprima', d).innerHTML = ''; $('#pFoto', d).value = ''; }; };
+    togli();
+    $('#pFoto', d).onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        p.foto = await riduciFoto(f);
+        $('#pAnteprima', d).innerHTML = `<img src="${p.foto}" alt="" class="foto-prova grande"><button type="button" class="btn piccolo" id="pTogliFoto">Togli la foto</button>`;
+        togli();
+      } catch { avviso('Non riesco a leggere questa foto'); }
+    };
+    $('#formProva', d).onsubmit = (e) => {
+      e.preventDefault();
+      if (!p.stelle) { avviso('Scegli quante stelle dare'); return; }
+      p.data = $('#pData', d).value || oggi();
+      p.commento = $('#pCommento', d).value.trim();
+      if (!prova) p.versione = { righe: structuredClone(R.righe), porzioni: R.porzioni ?? null };
+      const vecchie = R.prove || [];
+      R.prove = prova ? vecchie.map((x) => (x.id === p.id ? p : x)) : [...vecchie, p];
+      if (!S.salvaRicetta(R)) {
+        R.prove = vecchie;
+        avviso('Memoria piena: prova senza foto o elimina qualche foto vecchia');
+        return;
+      }
+      d.close();
+      disegnaProve();
+      avviso('Prova salvata');
+    };
+  });
+}
+
+// Rimpicciolisce la foto (lato lungo 640 px, JPEG) per non riempire la memoria del telefono.
+function riduciFoto(file) {
+  return new Promise((ok, ko) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const lato = 640, k = Math.min(1, lato / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', 0.6));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('foto')); };
+    img.src = url;
+  });
+}
+
+// Conferma dentro la pagina (al posto della finestrella del browser).
+function conferma(testo, siOk) {
+  apriDialogo(`<p class="conferma">${esc(testo)}</p>
+    <div class="azioni"><button class="btn" data-chiudi>Annulla</button><button class="btn pericolo" id="confOk">Sì, elimina</button></div>`,
+  (d) => { $('#confOk', d).onclick = () => { d.close(); siOk(); }; });
 }
 
 function disegnaCosto() {
@@ -410,6 +520,7 @@ function mostraScheda() {
     <h2>${esc(R.nome || 'Ricetta')}</h2>
     <p class="nota">${esc(STILI[R.stile].nome)} · ${esc(TIPI[R.tipo].nome)}${porz ? ` · ${porz} porzioni` : ''}${teglia ? ` · ${teglia}` : ''}</p>
     <div class="banner ${a.statoGenerale}"><span class="ico">${STATI[a.statoGenerale].ico}</span><div><strong>${STATI[a.statoGenerale].txt}</strong></div></div>
+    ${(() => { const m = mediaStelle(R); return m.numero ? `<p class="media-stelle"><span class="stelle">${stelle(m.media)}</span> ${num(m.media, 1)} su 5 · ${m.numero} ${m.numero === 1 ? 'prova' : 'prove'}</p>` : ''; })()}
     <h3>Ingredienti</h3>
     <ul class="scheda">${righe.map((r) => {
       const ing = db[r.ing];
@@ -452,6 +563,7 @@ function archivio() {
       <label class="campo">Cerca<input id="cerca" type="search" placeholder="Nome o note"></label>
       <label class="campo">Stile<select id="fStile"><option value="">Tutti</option>${Object.entries(STILI).map(([k, s]) => `<option value="${k}">${s.nome}</option>`).join('')}</select></label>
       <label class="campo">Tipo<select id="fTipo"><option value="">Tutti</option>${Object.entries(TIPI).map(([k, t]) => `<option value="${k}">${t.nome}</option>`).join('')}</select></label>
+      <label class="campo">Ordina<select id="fOrdine"><option value="recenti">Più recenti</option><option value="stelle">Più stelle</option><option value="nome">Nome</option></select></label>
     </div>
     <div class="lista" id="lista"></div>
     <a class="btn primario" href="#/nuova">＋ Nuova ricetta</a>`;
@@ -460,9 +572,12 @@ function archivio() {
     const st = $('#fStile').value, ti = $('#fTipo').value;
     const lista = S.ricette().filter((r) => (!st || r.stile === st) && (!ti || r.tipo === ti) &&
       (!q || (r.nome || '').toLowerCase().includes(q) || (r.note || '').toLowerCase().includes(q)));
+    const ord = $('#fOrdine').value;
+    if (ord === 'stelle') lista.sort((a, b) => (mediaStelle(b).media ?? -1) - (mediaStelle(a).media ?? -1) || mediaStelle(b).numero - mediaStelle(a).numero);
+    if (ord === 'nome') lista.sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'it'));
     $('#lista').innerHTML = lista.length ? lista.map(cardRicetta).join('') : '<p class="vuoto">Nessuna ricetta trovata.</p>';
   };
-  ['cerca', 'fStile', 'fTipo'].forEach((id) => $('#' + id).addEventListener('input', filtra));
+  ['cerca', 'fStile', 'fTipo', 'fOrdine'].forEach((id) => $('#' + id).addEventListener('input', filtra));
   filtra();
 }
 
@@ -706,9 +821,9 @@ function schedaIngrediente(id) {
   const el = $('#eliminaIng');
   if (el) el.onclick = () => {
     const usato = S.ricette().filter((r) => r.righe.some((x) => x.ing === id)).length;
-    if (confirm(usato ? `È usato in ${usato} ricette, che lo perderanno. Eliminare comunque?` : 'Eliminare questo ingrediente?')) {
+    conferma(usato ? `È usato in ${usato} ricette, che lo perderanno. Eliminare comunque?` : 'Eliminare questo ingrediente?', () => {
       S.eliminaIngredienteUtente(id); avviso('Ingrediente eliminato'); vai('#/ingredienti');
-    }
+    });
   };
 }
 
