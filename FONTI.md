@@ -42,7 +42,16 @@ Regole proprie, separate da quelle classiche:
 
 Gli intervalli sono ricavati da ricette di dolci in stile macrobiotico e "macromediterraneo" pubblicate online, per esempio adattamenti dai libri di Franco Berrino come *Ventun giorni per rinascere*. Le fonti con numeri precisi sono poche: gli intervalli vanno verificati con l'esperienza.
 
+## Cottura (indicativa)
+Le temperature e i tempi sono per forno statico preriscaldato e teglie di misura casalinga. Sono intervalli tipici delle ricette casalinghe italiane: non ho trovato una tabella autorevole unica.
+- Torte e ciambelle 170–180 °C, 40–50 min; plumcake 160–175 °C, 50–60 min; pan di Spagna 170–180 °C, 30–40 min.
+- Muffin 180–190 °C, 20–25 min; biscotti 170–180 °C, 12–18 min; crostate 170–180 °C, 30–40 min.
+- Forno ventilato: circa 10–20 °C in meno (Altroconsumo).
+- La nota sui dolcificanti liquidi (malto, miele) che scuriscono prima è un consiglio indicativo, senza una fonte numerica.
+
 ## Riferimenti consultati
+- [Differenze tra forno statico e ventilato (Altroconsumo)](https://www.altroconsumo.it/elettrodomestici/forni/consigli/differenze-tra-forno-statico-e-forno-ventilato)
+- [Baking: temperature per tipo di prodotto (Jessica Gavin)](https://www.jessicagavin.com/baking/)
 - [Cake formula balance, Gisslen (ckbk)](https://app.ckbk.com/section/prof83497c16s001ss001sss008/cake-formula-balance)
 - [How cake recipes work (Baking Sense)](https://www.baking-sense.com/baking-school/baking-science/cake-recipes/how-cake-recipes-work/)
 - [Banca dati di composizione degli alimenti (IEO, dati CREA)](https://bda.ieo.it/?p=285)

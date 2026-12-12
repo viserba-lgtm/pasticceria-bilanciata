@@ -1,5 +1,5 @@
 // Interfaccia dell'app: schermate, editor della ricetta, semaforo, archivio.
-import { analizza, alternative, sostituzione, scala, areaTeglia } from './calcolo.js';
+import { analizza, alternative, sostituzione, scala, areaTeglia, consigliCottura } from './calcolo.js';
 import { CATEGORIE, FONTI, ALLERGENI, INGREDIENTI_BASE } from './ingredienti.js';
 import { STILI, TIPI, PARAMETRI, REGOLE_BASE } from './regole.js';
 import { MODELLI } from './modelli.js';
@@ -148,6 +148,8 @@ function editor(id) {
         <div id="righe"></div>
         <button class="btn" id="aggiungi">＋ Aggiungi ingrediente</button>
         <div class="totali" id="totali"></div>
+        <h2>Cottura</h2>
+        <div class="riquadro" id="cottura"></div>
         <label class="campo">Note<textarea id="note" rows="4" placeholder="Procedimento, stampo, prove fatte...">${esc(R.note)}</textarea></label>
       </div>
       <div class="colonna">
@@ -193,6 +195,31 @@ function editor(id) {
   disegnaRighe();
 }
 
+function testoCottura(k) {
+  if (k.fornello) return k.testo;
+  return `Forno statico preriscaldato a ${k.temp[0]}–${k.temp[1]} °C per ${k.tempo[0]}–${k.tempo[1]} minuti.`;
+}
+
+function disegnaCottura() {
+  const k = consigliCottura(R, db);
+  const c = R.cottura || {};
+  $('#cottura').innerHTML = `<p><strong>Consigliato:</strong> ${esc(testoCottura(k))}</p>
+    ${k.prova ? `<p><strong>Quando è pronto:</strong> ${esc(k.prova)}.</p>` : ''}
+    ${k.note.map((n) => `<p class="nota">${esc(n)}</p>`).join('')}
+    ${k.fornello ? '' : `<p class="nota">Valori indicativi: ogni forno è diverso. Scrivi qui sotto quelli che funzionano nel tuo.</p>
+    <div class="riga-campi">
+      <label class="campo piccolo">La tua temperatura (°C)<input id="cTemp" type="number" inputmode="numeric" value="${esc(c.temp ?? '')}" placeholder="${k.temp[0]}"></label>
+      <label class="campo piccolo">Il tuo tempo (minuti)<input id="cTempo" type="number" inputmode="numeric" value="${esc(c.tempo ?? '')}" placeholder="${k.tempo[0]}"></label>
+      <label class="campo piccolo">Forno<select id="cForno"><option value="statico" ${c.forno !== 'ventilato' ? 'selected' : ''}>Statico</option><option value="ventilato" ${c.forno === 'ventilato' ? 'selected' : ''}>Ventilato</option></select></label>
+    </div>`}`;
+  if (k.fornello) return;
+  const agg = () => {
+    R.cottura = { temp: Number($('#cTemp').value) || null, tempo: Number($('#cTempo').value) || null, forno: $('#cForno').value };
+    salva();
+  };
+  ['cTemp', 'cTempo', 'cForno'].forEach((id) => $('#' + id).addEventListener('input', agg));
+}
+
 const nomeFile = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ricetta';
 
 function salva() {
@@ -229,6 +256,7 @@ function disegnaRighe() {
       ${ing?.indicativo ? `<p class="nota-ing">* valori indicativi: ${esc(FONTI[ing.fonte] || '')}</p>` : ''}
     </div>`;
   }).join('');
+  disegnaCottura();
   $('#righe').innerHTML = html || '<p class="vuoto">Nessun ingrediente. Premi "Aggiungi ingrediente".</p>';
 
   document.querySelectorAll('#righe .riga').forEach((el) => {
@@ -315,6 +343,17 @@ function applica(c) {
 }
 const arrot = (n) => Math.round(n * 10) / 10;
 
+function schedaCottura() {
+  const k = consigliCottura(R, db);
+  const c = R.cottura || {};
+  const mia = !k.fornello && (c.temp || c.tempo)
+    ? `<p class="cottura-mia">🔥 <strong>${c.temp ? c.temp + ' °C' : ''}${c.temp && c.tempo ? ' · ' : ''}${c.tempo ? c.tempo + ' minuti' : ''}</strong> · forno ${c.forno === 'ventilato' ? 'ventilato' : 'statico'}</p>` : '';
+  return `<h3>Cottura</h3>${mia}
+    <p>${mia ? '<span class="nota">Consigliato: </span>' : '🔥 '}${esc(testoCottura(k))}</p>
+    ${k.prova ? `<p class="nota">Quando è pronto: ${esc(k.prova)}.</p>` : ''}
+    ${k.note.length ? `<p class="nota">${esc(k.note[0])}</p>` : ''}`;
+}
+
 function mostraScheda() {
   const a = analizza(R, db, regole);
   const porz = Number(R.porzioni) || 0;
@@ -332,6 +371,7 @@ function mostraScheda() {
       return `<li><span>${esc(ing.nome)}${uova}</span><strong>${num(r.qta, 1)} ${r.unita || 'g'}</strong></li>`;
     }).join('') || '<li>Nessun ingrediente</li>'}</ul>
     <p><strong>Peso totale:</strong> ${num(a.totale)} g${porz ? ` · circa ${num(a.totale / porz)} g a porzione` : ''}</p>
+    ${schedaCottura()}
     <p><strong>Allergeni:</strong> ${esc(a.allergeni.join(', ') || 'nessuno tra i 14 principali')}</p>
     ${R.note ? `<h3>Note</h3><p class="note-stampa">${esc(R.note)}</p>` : ''}
     <div class="azioni"><button class="btn primario" data-chiudi>Chiudi</button></div>`);
@@ -349,6 +389,7 @@ function stampa() {
     <p><strong>Totale:</strong> ${num(a.totale)} g</p>
     <h2>Bilanciamento: ${STATI[a.statoGenerale].txt}</h2>
     <ul>${[...a.semaforo, ...a.avvisiStile].map((v) => `<li>${STATI[v.stato].ico} <strong>${esc(v.nome || v.titolo)}</strong>: ${esc(v.testo)} ${v.correzione?.testo ? esc(v.correzione.testo) : ''}</li>`).join('')}</ul>
+    ${schedaCottura()}
     <p><strong>Zuccheri:</strong> ${esc(a.etichettaZuccheri)}</p>
     <p><strong>Allergeni:</strong> ${esc(a.allergeni.join(', ') || 'nessuno tra i 14 principali')}</p>
     ${R.note ? `<h2>Note</h2><p class="note-stampa">${esc(R.note)}</p>` : ''}`;

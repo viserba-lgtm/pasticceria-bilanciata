@@ -183,3 +183,5 @@ table.regole input { min-height: 44px; padding: 6px 8px; max-width: 110px; }
 .scheda li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--bordo); font-size: 1.05rem; }
 .scheda li strong { white-space: nowrap; }
 .note-stampa { white-space: pre-wrap; }
+.cottura-mia { font-size: 1.15rem; }
+#cottura p { margin: 6px 0; }

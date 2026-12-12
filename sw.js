@@ -1,5 +1,5 @@
 // Funzionamento senza internet: salva i file dell'app nel dispositivo.
-const VERSIONE = 'pb-v3';
+const VERSIONE = 'pb-v4';
 const FILE = [
   './', './index.html', './css/app.css', './manifest.webmanifest',
   './js/app.js', './js/calcolo.js', './js/ingredienti.js', './js/regole.js', './js/modelli.js', './js/store.js',

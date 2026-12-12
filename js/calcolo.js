@@ -1,7 +1,7 @@
 // Motore di calcolo: percentuali, bilanciamento, semaforo e suggerimenti in grammi.
 // Funzioni "pure": non toccano la pagina, così si possono provare con i test.
 
-import { TIPI, PARAMETRI, CORRETTORI, SOSTITUZIONI_MACRO } from './regole.js';
+import { TIPI, PARAMETRI, CORRETTORI, SOSTITUZIONI_MACRO, COTTURA } from './regole.js';
 
 const tondo = (n, d = 0) => { const f = 10 ** d; return Math.round(n * f) / f; };
 
@@ -340,4 +340,21 @@ export function areaTeglia(t) {
 // Ridimensiona una ricetta moltiplicando tutte le quantità (usato anche dai test).
 export function scala(ricetta, fattore) {
   return { ...ricetta, righe: ricetta.righe.map((r) => ({ ...r, qta: qtaTonda((Number(r.qta) || 0) * fattore) })) };
+}
+
+// ---------------- COTTURA ----------------
+// Restituisce la cottura consigliata (forno statico) e le note che dipendono dalla ricetta.
+export function consigliCottura(ricetta, db) {
+  const tipo = TIPI[ricetta.tipo] ? ricetta.tipo : 'torta';
+  const c = COTTURA[tipo];
+  if (c.fornello) return { fornello: true, testo: c.fornello[ricetta.stile] || c.fornello.tradizionale, note: [] };
+  const note = [];
+  const liquidiDolci = (ricetta.righe || []).some((r) => {
+    const ing = db[r.ing];
+    return ing && ing.cat === 'dolcificante' && ing.acqua >= 15 && ing.acqua < 50 && (Number(r.qta) || 0) > 0;
+  });
+  if (liquidiDolci) note.push('Malto, miele e sciroppi fanno scurire prima la superficie: se colora troppo, copri con carta forno o abbassa di 10 °C (indicativo).');
+  note.push('Forno ventilato: circa 10-20 °C in meno.');
+  note.push('Teglia più larga e dolce più basso: meno tempo. Stampo più alto o stretto: più tempo.');
+  return { fornello: false, temp: c.temp, tempo: c.tempo, prova: c.prova, note };
 }

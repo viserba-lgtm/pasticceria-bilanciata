@@ -1,7 +1,7 @@
 // Prove dei calcoli: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analizza, scala, sostituzione, alternative, areaTeglia } from '../js/calcolo.js';
+import { analizza, scala, sostituzione, alternative, areaTeglia, consigliCottura } from '../js/calcolo.js';
 import { INGREDIENTI_BASE } from '../js/ingredienti.js';
 import { REGOLE_BASE } from '../js/regole.js';
 import { MODELLI } from '../js/modelli.js';
@@ -154,4 +154,14 @@ test('RIDIMENSIONAMENTO per teglia: da 24 a 28 cm di diametro', () => {
   assert.equal(r.righe[0].qta, 408); // 300 x 1,361
   vicino(areaTeglia({ forma: 'rettangolare', l: 30, p: 20 }), 600, 0.001);
   vicino(areaTeglia({ forma: 'quadrata', l: 20 }), 400, 0.001);
+});
+
+test('COTTURA: forno per le torte, fornello per le creme, nota sul malto', () => {
+  const t = consigliCottura(modello('m-ciambellone'), db);
+  assert.deepEqual(t.temp, [170, 180]);
+  assert.ok(!t.note.some((n) => /Malto/.test(n)));
+  const m = consigliCottura(modello('m-melemacro'), db);
+  assert.ok(m.note.some((n) => /Malto/.test(n)));
+  const c = consigliCottura(modello('m-cremamacro'), db);
+  assert.ok(c.fornello && /kuzu/.test(c.testo));
 });

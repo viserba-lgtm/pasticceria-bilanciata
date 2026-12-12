@@ -117,3 +117,21 @@ export const SOSTITUZIONI_MACRO = {
   albume: { con: 'soia' },
   cioccolato: { con: 'cacao', fattore: 0.5, perche: 'cacao amaro, da addolcire con malto' },
 };
+
+// Cottura consigliata per forno STATICO, preriscaldato, teglia di misura casalinga (es. 22-26 cm).
+// Valori indicativi da ricette casalinghe italiane comuni; vedi FONTI.md.
+export const COTTURA = {
+  torta: { temp: [170, 180], tempo: [40, 50], prova: 'stecchino asciutto al centro' },
+  plumcake: { temp: [160, 175], tempo: [50, 60], prova: 'stecchino asciutto al centro; la crepa in superficie è normale' },
+  panspagna: { temp: [170, 180], tempo: [30, 40], prova: 'superficie dorata ed elastica al tocco; non aprire il forno nei primi 20 minuti' },
+  muffin: { temp: [180, 190], tempo: [20, 25], prova: 'stecchino asciutto al centro' },
+  biscotti: { temp: [170, 180], tempo: [12, 18], prova: 'bordi appena dorati: induriscono raffreddando' },
+  frolla: { temp: [170, 180], tempo: [30, 40], prova: 'bordi e fondo dorati (per biscotti di frolla: 12-15 minuti)' },
+  crema: {
+    fornello: {
+      tradizionale: 'Sul fuoco medio, mescolando sempre: porta a bollore e cuoci ancora 1-2 minuti da quando addensa.',
+      salutare: 'Sul fuoco medio, mescolando sempre: porta a bollore e cuoci ancora 1-2 minuti da quando addensa.',
+      macrobiotico: 'Sciogli kuzu o amido nel liquido freddo, poi porta a bollore mescolando e cuoci 1-2 minuti, finché diventa lucida e trasparente. Con l\'agar-agar fai bollire almeno 2 minuti: rapprende raffreddando.',
+    },
+  },
+};
