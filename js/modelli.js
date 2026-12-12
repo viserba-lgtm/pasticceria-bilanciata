@@ -51,4 +51,19 @@ export const MODELLI = [
     righe: [R('soia', 500, 'ml'), R('maltoriso', 80), R('kuzu', 35), R('salemarino', 0.5), R('limone', 3)],
     note: 'Sciogliere il kuzu nella bevanda fredda prima di scaldare.',
   },
+  {
+    id: 'm-tortaveg', nome: 'Torta vegetale al cacao', stile: 'vegetale', tipo: 'torta', porzioni: 10,
+    righe: [R('farina0', 250), R('cacao', 30), R('zcanna', 125), R('soia', 300, 'ml'), R('oliogirasole', 60), R('lievito', 14), R('sale', 1.5), R('vaniglia', 2)],
+    note: 'Torta senza uova, latte e burro: più liquidi e più lievito di una torta classica. Teglia da 22 cm.',
+  },
+  {
+    id: 'm-frollaveg', nome: 'Frolla vegetale all\'olio', stile: 'vegetale', tipo: 'frolla', porzioni: 10,
+    righe: [R('farina1', 300), R('zcanna', 50), R('oliogirasole', 75), R('soia', 60, 'ml'), R('acqua', 15), R('lievito', 7), R('sale', 2), R('limone', 4)],
+    note: 'Proporzioni in linea con le frolle di Cucina botanica (C. Perego). Per una crostata da 24 cm.',
+  },
+  {
+    id: 'm-lievitatoveg', nome: 'Lievitato dolce vegetale (brioche)', stile: 'vegetale', tipo: 'lievitati', porzioni: 12,
+    righe: [R('farina0', 300), R('farina1', 200), R('zcanna', 70), R('soia', 260, 'ml'), R('oliogirasole', 50), R('birrasecco', 7), R('sale', 5)],
+    note: 'Lasciar lievitare finché raddoppia (1-3 ore), formare e far lievitare ancora 1 ora.',
+  },
 ];

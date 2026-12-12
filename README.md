@@ -20,6 +20,11 @@ Funziona su telefono e computer, anche senza internet, e si può installare come
 - **Sostituisci** su ogni ingrediente. Mantiene uguali zuccheri (dolcificanti), grasso (grassi) o acqua (liquidi e uova) e ricalcola i liquidi. Mostra il semaforo che avrai dopo la sostituzione.
 - **Ridimensiona** per peso totale, porzioni o teglia (tonda, quadrata, rettangolare). Puoi applicare il risultato alla ricetta o crearne una copia.
 
+## Stile Vegetale e lievitati (dicembre 2026)
+- Quarto stile **Vegetale**: senza uova, latte, burro e miele; intervalli ricavati da *Cucina botanica* di Carlotta Perego.
+- Nuovo tipo **Lievitati dolci** con lievito di birra secco o fresco.
+- Nuovi ingredienti: avena, cocco, olio di cocco, semi di lino e chia, pistacchi, anacardi, sciroppo d'agave, pasta di datteri, purea di zucca, succo di limone, confettura, lievito di birra.
+
 ## Prossime versioni
 - Fatto: temperatura e tempi di cottura; food cost per ricetta e per porzione (prezzi in euro al kg, salvati per tutte le ricette).
 - Verifica di tutti i valori degli ingredienti con CREA e USDA.

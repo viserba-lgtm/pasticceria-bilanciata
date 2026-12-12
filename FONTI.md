@@ -33,6 +33,16 @@ Grassi e liquidi si contano come **grasso e acqua contenuti** negli ingredienti,
 - **Crema pasticcera**: per 1 litro di latte circa 200–300 g di zucchero, 150–250 g di tuorli, 70–100 g di amido.
 - **Biscotti**: intervallo volutamente ampio e indicativo, perché i biscotti sono molto diversi tra loro.
 
+### Vegetale (dicembre 2026)
+Ricavato da 18 ricette di dolci di **Carlotta Perego, *Cucina botanica. Vegetale, buona e consapevole***, fornite dall'utente in foto. Percentuali sul peso della farina:
+- **Frolla all'olio** (apple pie p. 179, biscotti ripieni di pere p. 174, crostatine p. 152, crostata con crema allo yogurt p. 120): zuccheri 11-23%, grassi 21-30%, liquidi 21-26%, lievito 2-3%. Ricette molto coerenti → intervalli 10-25 / 18-32 / 18-30 / 1,5-3,5%.
+- **Torte** (Sacher p. 216, torta rustica susine e mandorle p. 169, torta di carote p. 126): zuccheri 33-65%, grassi 7-57%, liquidi 116-176%, lievito 5-7%. Molto variabili → intervalli indicativi 30-60 / 10-40 / 105-140 / 4-7,5%.
+- **Muffin** (pumpkin spice p. 173, muffin ai mirtilli): zuccheri 32-36%, grassi 2-14%, liquidi 121-158%, lievito 5%.
+- **Biscotti** (zenzero p. 213, pistacchio p. 155, avena p. 214): zuccheri 18-48%, grassi 26-79% (frutta secca), liquidi 25-43%.
+- **Lievitati dolci** (cinnamon rolls p. 210, babka p. 186): zuccheri 10-18%, grassi 5-16%, liquidi 46-50%, lievito di birra secco 1,25-1,6%, sale 1%.
+- Non usate: brownies e tortino al cioccolato (dolci a base di cioccolato), tiramisù, cheesecake, budino di chia e "biscotti" istantanei (senza cottura).
+Lo stile vegetale ammette zucchero di canna, sciroppi e olio di cocco ed esclude uova, latte, burro e miele. Il libro non è macrobiotico.
+
 ### Salutare (indicativo)
 Scelta dell'app, non presa da una norma:
 - zuccheri circa un terzo in meno del tradizionale;
@@ -46,10 +56,14 @@ Regole proprie, separate da quelle classiche:
 
 Gli intervalli sono ricavati da ricette di dolci in stile macrobiotico e "macromediterraneo" pubblicate online, per esempio adattamenti dai libri di Franco Berrino come *Ventun giorni per rinascere*. Le fonti con numeri precisi sono poche: gli intervalli vanno verificati con l'esperienza.
 
+## Lievitati negli altri stili
+Per ora i lievitati tradizionali, salutari e macrobiotici usano gli stessi intervalli di quelli vegetali, segnati come indicativi: una brioche classica con burro e uova ha più grassi.
+
 ## Cottura (indicativa)
 Le temperature e i tempi sono per forno statico preriscaldato e teglie di misura casalinga. Sono intervalli tipici delle ricette casalinghe italiane: non ho trovato una tabella autorevole unica.
 - Torte e ciambelle 170–180 °C, 40–50 min; plumcake 160–175 °C, 50–60 min; pan di Spagna 170–180 °C, 30–40 min.
 - Muffin 180–190 °C, 20–25 min; biscotti 170–180 °C, 12–18 min; crostate 170–180 °C, 30–40 min.
+- Lievitati dolci 175–185 °C, 25–35 min (babka di Cucina botanica: 180 °C, 25 min).
 - Forno ventilato: circa 10–20 °C in meno (Altroconsumo).
 - La nota sui dolcificanti liquidi (malto, miele) che scuriscono prima è un consiglio indicativo, senza una fonte numerica.
 

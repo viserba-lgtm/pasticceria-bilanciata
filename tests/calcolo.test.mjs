@@ -213,3 +213,22 @@ test('DOSI DA PORZIONI O TEGLIA: il peso totale corrisponde e il semaforo resta 
   assert.equal(ps.righe.find((x) => x.ing === 'uovo').qta % 50, 0);
   vicino(ps.totale, 588, 40);
 });
+
+test('VEGETALE: uova, burro e miele segnalati con sostituto vegetale; zucchero di canna ammesso', () => {
+  const r = modello('m-tortaveg');
+  r.righe.push({ ing: 'burro', qta: 50 }, { ing: 'uovo', qta: 100 }, { ing: 'miele', qta: 30 });
+  const a = analizza(r, db, REGOLE_BASE);
+  const rossi = a.avvisiStile.filter((x) => x.stato === 'rosso').map((x) => x.correzione.sostituzione.con);
+  assert.deepEqual(rossi.sort(), ['acero', 'oliogirasole', 'soia']);
+  assert.ok(!a.avvisiStile.some((x) => /canna/i.test(x.nome || '')));
+});
+
+test('LIEVITATI: lievito di birra secco e fresco in secco equivalente, dosi da porzioni', () => {
+  const r = { stile: 'vegetale', tipo: 'lievitati', righe: ['farina0', 'zcanna', 'soia', 'oliogirasole', 'birrafresco', 'sale'].map((ing) => ({ ing, qta: '' })) };
+  const p = dosiPerObiettivo(r, db, REGOLE_BASE, { modo: 'porzioni', porzioni: 12 });
+  const a = analizza({ ...r, righe: p.righe }, db, REGOLE_BASE);
+  assert.equal(a.statoGenerale, 'verde');
+  const fresco = p.righe.find((x) => x.ing === 'birrafresco').qta;
+  const farina = p.righe.find((x) => x.ing === 'farina0').qta;
+  vicino((fresco * 0.45) / farina * 100, 1.45, 0.15); // a metà di 1,1-1,8%
+});

@@ -219,11 +219,12 @@ function apriSceltaIngredienti() {
   const gruppi = {};
   for (const i of Object.values(db)) {
     if (R.stile === 'macrobiotico' && i.macro === 'no') continue;
+    if (R.stile === 'vegetale' && i.animale) continue;
     (gruppi[i.cat] ??= []).push(i);
   }
   apriDialogo(`
     <h2>Scegli gli ingredienti</h2>
-    <p class="nota">${esc(STILI[R.stile].nome)} · ${esc(TIPI[R.tipo].nome)}. Spunta quelli che vuoi usare, senza pensare alle dosi: le calcola l'app.${R.stile === 'macrobiotico' ? ' Uova, burro, latticini e zucchero raffinato sono nascosti.' : ''}</p>
+    <p class="nota">${esc(STILI[R.stile].nome)} · ${esc(TIPI[R.tipo].nome)}. Spunta quelli che vuoi usare, senza pensare alle dosi: le calcola l'app.${R.stile === 'macrobiotico' ? ' Uova, burro, latticini e zucchero raffinato sono nascosti.' : R.stile === 'vegetale' ? ' Uova, latte, burro e miele sono nascosti.' : ''}</p>
     <label class="campo">Cerca<input id="cercaScelta" type="search" placeholder="Es. malto, farro"></label>
     <div id="elencoScelta">${Object.entries(CATEGORIE).filter(([c]) => gruppi[c]).map(([c, nome]) => `
       <fieldset class="gruppo-scelta"><legend>${nome}</legend>
@@ -937,7 +938,7 @@ function schedaIngrediente(id) {
 }
 
 // ---------- Regole e fonti (modificabili)
-const PARAM_PER_BASE = { farina: ['zuccheri', 'grassi', 'acqua', 'uova', 'lievito', 'sale', 'integrali'], liquido: ['zuccheri', 'uova', 'addensanti'] };
+const PARAM_PER_BASE = { farina: ['zuccheri', 'grassi', 'acqua', 'uova', 'lievito', 'lievitoBirra', 'sale', 'integrali'], liquido: ['zuccheri', 'uova', 'addensanti'] };
 function fonti() {
   const utente = S.regoleUtente();
   app.innerHTML = `

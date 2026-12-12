@@ -1,7 +1,7 @@
 // Motore di calcolo: percentuali, bilanciamento, semaforo e suggerimenti in grammi.
 // Funzioni "pure": non toccano la pagina, così si possono provare con i test.
 
-import { TIPI, PARAMETRI, CORRETTORI, SOSTITUZIONI_MACRO, COTTURA, PORZIONE_G, RESA_TEGLIA } from './regole.js';
+import { TIPI, PARAMETRI, CORRETTORI, SOSTITUZIONI_MACRO, SOSTITUZIONI_VEG, COTTURA, PORZIONE_G, RESA_TEGLIA } from './regole.js';
 
 const tondo = (n, d = 0) => { const f = 10 ** d; return Math.round(n * f) / f; };
 
@@ -21,6 +21,7 @@ export function quotaPerGrammo(param, ing) {
     case 'acqua': return ing.cat === 'farina' ? 0 : ing.acqua / 100;
     case 'uova': return ing.cat === 'uovo' ? 1 : 0;
     case 'lievito': return ing.cat === 'lievitante' ? (ing.potere ?? 1) : 0;
+    case 'lievitoBirra': return ing.cat === 'lievitante' ? (ing.birra || 0) : 0;
     case 'sale': return ing.cat === 'sale' ? 1 : 0;
     case 'addensanti':
       if (ing.cat === 'addensante') return ing.potereAddensante ?? (ing.id === 'agar' ? 8 : 1);
@@ -33,7 +34,7 @@ export function quotaPerGrammo(param, ing) {
 // Categoria "principale" da regolare per ciascun parametro.
 const CAT_PRINCIPALE = {
   zuccheri: ['dolcificante'], grassi: ['grasso'], acqua: ['liquido'], uova: ['uovo'],
-  lievito: ['lievitante'], sale: ['sale'], addensanti: ['addensante', 'farina'],
+  lievito: ['lievitante'], lievitoBirra: ['lievitante'], sale: ['sale'], addensanti: ['addensante', 'farina'],
 };
 
 // Analisi completa di una ricetta.
@@ -66,7 +67,7 @@ export function analizza(ricetta, db, regole) {
 
   // 2. Quantità per parametro (solo ingredienti dell'impasto)
   const quantita = {};
-  for (const p of ['zuccheri', 'grassi', 'acqua', 'uova', 'lievito', 'sale', 'addensanti']) {
+  for (const p of ['zuccheri', 'grassi', 'acqua', 'uova', 'lievito', 'lievitoBirra', 'sale', 'addensanti']) {
     quantita[p] = somma(impasto, (x) => x.g * quotaPerGrammo(p, x.ing));
   }
   const farineIntegrali = somma(impasto, (x) => (x.ing.cat === 'farina' && x.ing.integrale ? x.g : 0));
@@ -158,6 +159,7 @@ function perche(param, sotto) {
     acqua: sotto ? 'Impasto troppo asciutto: il dolce resta compatto e secco.' : 'Troppo liquido: il dolce può restare crudo, umido o abbassarsi.',
     uova: sotto ? 'Poca struttura e poco volume.' : 'Troppe uova: consistenza gommosa e sapore di uovo.',
     lievito: sotto ? 'Il dolce può crescere poco.' : 'Troppo lievito: sapore amaro/metallico, il dolce cresce e poi si abbassa.',
+    lievitoBirra: sotto ? 'L\'impasto lieviterà lentamente e resterà compatto.' : 'Troppo lievito di birra: sapore acido e impasto che collassa.',
     sale: sotto ? 'Un pizzico di sale esalta i sapori.' : 'Troppo sale si sente nel sapore.',
     integrali: sotto ? 'Per questo stile almeno metà delle farine dovrebbe essere integrale o semintegrale.' : '',
     addensanti: sotto ? 'La crema può restare troppo liquida.' : 'La crema può diventare troppo densa o gommosa.',
@@ -240,6 +242,15 @@ export function controllaStile(stile, righe, db, ricetta) {
         avvisi.push({ stato: 'giallo', nome: x.ing.nome, testo: `${x.ing.nome} di solito si evita nella cucina macrobiotica: preferisci malto di riso o d'orzo, datteri, succo di mela, amasake.` });
       }
     }
+    if (stile === 'vegetale' && x.ing.animale) {
+      const s = SOSTITUZIONI_VEG[x.ing.id];
+      let correzione;
+      if (s && db[s.con] && ricetta) {
+        const sost = sostituzione(ricetta, x.i, s.con, db, stile);
+        correzione = { testo: sost.testo.join(' '), righe: sost.righe, sostituzione: { da: x.ing.id, con: s.con, grammi: sost.grammi } };
+      }
+      avvisi.push({ stato: 'rosso', nome: x.ing.nome, testo: `${x.ing.nome} è di origine animale: non è previsto nello stile vegetale.`, correzione });
+    }
     if (stile === 'salutare' && x.ing.raffinato) {
       avvisi.push({ stato: 'giallo', nome: x.ing.nome, testo: `${x.ing.nome} è raffinato: nello stile salutare puoi usare zucchero di canna integrale, malto o datteri.` });
     }
@@ -262,14 +273,15 @@ export function alternative(idIng, stile, db) {
   if (!a) return [];
   let cats = [a.cat];
   if (a.cat === 'uovo' && stile === 'macrobiotico') cats = ['liquido'];
-  const mappa = stile === 'macrobiotico' ? SOSTITUZIONI_MACRO[idIng]?.con : null;
+  if (a.cat === 'uovo' && stile === 'vegetale') cats = ['liquido'];
+  const mappa = stile === 'macrobiotico' ? SOSTITUZIONI_MACRO[idIng]?.con : stile === 'vegetale' ? SOSTITUZIONI_VEG[idIng]?.con : null;
   const voto = (i) => (i.id === mappa ? -10 : 0)
     + (stile === 'macrobiotico' && i.macro === 'evitato' ? 5 : 0)
     + (stile !== 'tradizionale' && i.raffinato ? 5 : 0)
     + (stile !== 'tradizionale' && i.integrale ? -1 : 0);
   return Object.values(db)
     .filter((i) => i.id !== idIng && (cats.includes(i.cat) || i.id === mappa))
-    .filter((i) => !(stile === 'macrobiotico' && i.macro === 'no'))
+    .filter((i) => !(stile === 'macrobiotico' && i.macro === 'no') && !(stile === 'vegetale' && i.animale))
     .sort((x, y) => voto(x) - voto(y) || x.nome.localeCompare(y.nome, 'it'));
 }
 
@@ -282,7 +294,7 @@ export function sostituzione(ricetta, indice, idNuovo, db, stile = ricetta.stile
   let criterio = CRITERIO[A.cat] || 'peso';
   const comp = (i) => (criterio === 'peso' ? 1 : (i[criterio] || 0) / 100);
   if (criterio !== 'peso' && (!comp(A) || !comp(B))) criterio = 'peso';
-  const mappa = SOSTITUZIONI_MACRO[A.id];
+  const mappa = (stile === 'vegetale' ? SOSTITUZIONI_VEG : SOSTITUZIONI_MACRO)[A.id];
   let gB = mappa?.con === B.id && mappa.fattore ? gA * mappa.fattore : gA * comp(A) / comp(B);
   gB = qtaTonda(gB);
 
@@ -391,7 +403,7 @@ export function mediaStelle(ricetta) {
 // Dati stile, tipo e ingredienti scelti (senza quantità), calcola le dosi in modo che
 // ogni voce del semaforo stia a metà del suo intervallo. Gli ingredienti "altro"
 // (cacao, frutta secca, aromi...) ricevono una dose iniziale indicativa.
-export const BASE_PREDEFINITA = { torta: 300, plumcake: 250, panspagna: 150, muffin: 250, biscotti: 300, frolla: 300, crema: 500 };
+export const BASE_PREDEFINITA = { torta: 300, plumcake: 250, panspagna: 150, muffin: 250, biscotti: 300, frolla: 300, crema: 500, lievitati: 400 };
 const DOSI_ALTRO = { cacao: 12, cioccolato: 30, mandorle: 25, nocciole: 25, noci: 25, mele: 100, limone: 1.5, vaniglia: 0.5, ricotta: 60 };
 
 const arrotDose = (g) => (g >= 100 ? Math.round(g / 5) * 5 : g >= 10 ? Math.round(g) : Math.round(g * 10) / 10);
@@ -475,6 +487,7 @@ export function proponiDosi(ricetta, db, regole, baseG) {
         lievitanti.filter((v) => v.ing.id === 'cremor').forEach((v) => { g[v.i] = 2 * bic; });
       }
     }
+    if (mezzo('lievitoBirra') != null) riempi('lievitoBirra', di('lievitante').filter((v) => v.ing.birra), (mezzo('lievitoBirra') * B) / 100);
     if (mezzo('sale') != null) riempi('sale', di('sale'), (mezzo('sale') * B) / 100);
     else di('sale').forEach((v) => { g[v.i] = B * 0.002; }); // un pizzico
     if (mezzo('addensanti') != null && !riempi('addensanti', [...di('addensante'), ...(tipoBase === 'liquido' ? di('farina') : [])], (mezzo('addensanti') * B) / 100)) {
@@ -488,7 +501,7 @@ export function proponiDosi(ricetta, db, regole, baseG) {
     }
   }
   // Che cosa manca davvero: voci che restano sotto il minimo
-  const NOMI = { zuccheri: 'un dolcificante', grassi: 'un grasso', acqua: 'un liquido', lievito: 'un lievitante', uova: 'le uova', addensanti: 'un addensante (amido, kuzu, agar)' };
+  const NOMI = { lievitoBirra: 'il lievito di birra', zuccheri: 'un dolcificante', grassi: 'un grasso', acqua: 'un liquido', lievito: 'un lievitante', uova: 'le uova', addensanti: 'un addensante (amido, kuzu, agar)' };
   for (const [p, nome] of Object.entries(NOMI)) {
     if (Array.isArray(regola[p]) && regola[p][0] > 0 && (contributo(p, new Set()) / B) * 100 < regola[p][0] - 0.01) mancano.add(nome);
   }

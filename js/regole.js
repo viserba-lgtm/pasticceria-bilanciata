@@ -8,6 +8,7 @@ export const STILI = {
   tradizionale: { nome: 'Tradizionale', descr: 'Pasticceria classica.' },
   salutare: { nome: 'Salutare', descr: 'Meno zuccheri e grassi, farine integrali o poco raffinate.' },
   macrobiotico: { nome: 'Macrobiotico', descr: 'Senza zucchero raffinato, uova, burro e latticini.' },
+  vegetale: { nome: 'Vegetale', descr: 'Senza uova, latte, burro e miele. Zucchero di canna, sciroppi e oli ammessi.' },
 };
 
 export const TIPI = {
@@ -17,6 +18,7 @@ export const TIPI = {
   muffin: { nome: 'Muffin', base: 'farina' },
   biscotti: { nome: 'Biscotti', base: 'farina' },
   frolla: { nome: 'Frolla / crostata', base: 'farina' },
+  lievitati: { nome: 'Lievitati dolci (lievito di birra)', base: 'farina' },
   crema: { nome: 'Crema / farcitura', base: 'liquido' },
 };
 
@@ -30,6 +32,7 @@ export const PARAMETRI = {
   sale: { nome: 'Sale', spiega: 'peso del sale' },
   integrali: { nome: 'Farine integrali', spiega: 'quota di farine integrali o semintegrali sul totale delle farine' },
   addensanti: { nome: 'Addensanti', spiega: 'amido, farina, kuzu, agar (in amido equivalente)' },
+  lievitoBirra: { nome: 'Lievito di birra', spiega: 'in grammi di lievito di birra secco (1 g secco = circa 2-2,5 g fresco)' },
 };
 
 // Intervalli [min, max] in percentuale sulla base.
@@ -89,6 +92,24 @@ export const REGOLE_BASE = {
   },
 };
 
+// Stile Vegetale: intervalli ricavati dalle ricette di Carlotta Perego, "Cucina botanica" (vedi FONTI.md).
+const CB = 'Carlotta Perego, Cucina botanica';
+REGOLE_BASE.vegetale = {
+  torta: { zuccheri: [30, 60], grassi: [10, 40], acqua: [105, 140], lievito: [4, 7.5], sale: [0.2, 1.2], fonte: `${CB}: torta Sacher (p. 216), torta rustica susine e mandorle (p. 169), torta di carote (p. 126). Senza uova servono più liquidi e più lievito.`, nota: 'Le torte con molta verdura grattugiata (carote) o farina di frutta secca escono da questi intervalli: è normale.', indicativo: true },
+  plumcake: { zuccheri: [30, 55], grassi: [18, 40], acqua: [100, 130], lievito: [4, 7], sale: [0.2, 1.2], nota: 'Per il plumcake vegetale l\'app usa per ora le regole della torta.', indicativo: true },
+  panspagna: { zuccheri: [30, 55], grassi: [10, 35], acqua: [105, 135], lievito: [4, 7.5], sale: [0.2, 1.2], nota: 'Senza uova non si ottiene un vero pan di Spagna: l\'app usa le regole di una torta soffice.', indicativo: true },
+  muffin: { zuccheri: [30, 50], grassi: [0, 25], acqua: [110, 160], lievito: [4, 6], sale: [0.3, 1.2], fonte: `${CB}: pumpkin spice muffin (p. 173) e muffin semintegrali ai mirtilli; la purea di zucca o il burro di frutta secca sostituiscono gran parte del grasso.`, indicativo: true },
+  biscotti: { zuccheri: [15, 45], grassi: [20, 45], acqua: [20, 45], lievito: [1, 3.5], sale: [0.2, 1.2], fonte: `${CB}: biscotti allo zenzero (p. 213), al pistacchio (p. 155), all'avena (p. 214). Con molta frutta secca i grassi salgono.`, indicativo: true },
+  frolla: { zuccheri: [10, 25], grassi: [18, 32], acqua: [18, 30], lievito: [1.5, 3.5], sale: [0.4, 1.5], fonte: `${CB}: frolla dell'apple pie (p. 179), biscotti ripieni di pere (p. 174), crostatine (p. 152), crostata con crema allo yogurt (p. 120). Frolla all'olio di semi, molto coerente tra le quattro ricette.` },
+  lievitati: { zuccheri: [8, 20], grassi: [4, 16], acqua: [44, 55], lievitoBirra: [1.1, 1.8], sale: [0.8, 1.2], fonte: `${CB}: cinnamon rolls (p. 210) e babka (p. 186).`, indicativo: true },
+  crema: { zuccheri: [8, 25], addensanti: [4, 10], nota: 'Per le creme vegetali l\'app usa per ora regole simili al macrobiotico.', indicativo: true },
+};
+REGOLE_BASE.vegetale._fonte = 'Intervalli ricavati da 18 ricette di dolci di Carlotta Perego, Cucina botanica (Gribaudo). Le frolle sono già coerenti; torte, muffin e lievitati vanno confermati con altre ricette.';
+// Lievitati negli altri stili: per ora stessi intervalli, segnati come indicativi.
+for (const st of ['tradizionale', 'salutare', 'macrobiotico']) {
+  REGOLE_BASE[st].lievitati = { ...REGOLE_BASE.vegetale.lievitati, nota: 'Intervalli indicativi ricavati da lievitati vegetali: una brioche classica con burro e uova ha più grassi.', fonte: REGOLE_BASE.vegetale.lievitati.fonte, indicativo: true };
+}
+
 // Note comuni agli stili (mostrate nella pagina Fonti e nel semaforo).
 REGOLE_BASE.salutare._fonte = 'Intervalli dell\'app, indicativi: zuccheri circa un terzo in meno e grassi circa un quinto in meno rispetto al tradizionale; almeno metà delle farine integrali o semintegrali.';
 REGOLE_BASE.macrobiotico._fonte = 'Intervalli indicativi ricavati da ricette di dolci in stile macrobiotico e "macromediterraneo" (es. ricette ispirate a Franco Berrino). Le fonti con numeri precisi sono poche: modificali secondo la tua esperienza.';
@@ -97,7 +118,16 @@ REGOLE_BASE.macrobiotico._fonte = 'Intervalli indicativi ricavati da ricette di 
 export const CORRETTORI = {
   tradizionale: { zuccheri: 'zucchero', grassi: 'burro', acqua: 'latte', uova: 'uovo', lievito: 'lievito', sale: 'sale', addensanti: 'amidomais' },
   salutare: { zuccheri: 'zcanna', grassi: 'olioevo', acqua: 'lattepS', uova: 'uovo', lievito: 'lievito', sale: 'sale', addensanti: 'amidomais' },
-  macrobiotico: { zuccheri: 'maltoriso', grassi: 'oliomais', acqua: 'soia', uova: null, lievito: 'lievitocremor', sale: 'salemarino', addensanti: 'kuzu' },
+  macrobiotico: { zuccheri: 'maltoriso', grassi: 'oliomais', acqua: 'soia', uova: null, lievito: 'lievitocremor', sale: 'salemarino', addensanti: 'kuzu', lievitoBirra: 'birrasecco' },
+  vegetale: { zuccheri: 'zcanna', grassi: 'oliogirasole', acqua: 'soia', uova: null, lievito: 'lievito', sale: 'sale', addensanti: 'amidomais', lievitoBirra: 'birrasecco' },
+};
+for (const st of ['tradizionale', 'salutare']) CORRETTORI[st].lievitoBirra = 'birrasecco';
+
+// Sostituzioni per lo stile vegetale: ingredienti di origine animale -> alternativa vegetale.
+export const SOSTITUZIONI_VEG = {
+  burro: { con: 'oliogirasole' }, latte: { con: 'soia' }, lattepS: { con: 'soia' }, yogurt: { con: 'soia' },
+  panna: { con: 'soia' }, ricotta: { con: 'soia', fattore: 0.8, perche: 'circa la stessa acqua; in alternativa tofu frullato' },
+  uovo: { con: 'soia' }, tuorlo: { con: 'soia' }, albume: { con: 'soia' }, miele: { con: 'acero' },
 };
 
 // Sostituzioni proposte per lo stile macrobiotico: ingrediente non ammesso -> alternativa.
@@ -127,10 +157,12 @@ export const COTTURA = {
   muffin: { temp: [180, 190], tempo: [20, 25], prova: 'stecchino asciutto al centro' },
   biscotti: { temp: [170, 180], tempo: [12, 18], prova: 'bordi appena dorati: induriscono raffreddando' },
   frolla: { temp: [170, 180], tempo: [30, 40], prova: 'bordi e fondo dorati (per biscotti di frolla: 12-15 minuti)' },
+  lievitati: { temp: [175, 185], tempo: [25, 35], prova: 'superficie dorata; prima di infornare l\'impasto deve raddoppiare di volume (circa 1-3 ore)' },
   crema: {
     fornello: {
       tradizionale: 'Sul fuoco medio, mescolando sempre: porta a bollore e cuoci ancora 1-2 minuti da quando addensa.',
       salutare: 'Sul fuoco medio, mescolando sempre: porta a bollore e cuoci ancora 1-2 minuti da quando addensa.',
+      vegetale: 'Sul fuoco medio, mescolando sempre: porta a bollore e cuoci 1-2 minuti finché addensa. Le creme di frutta secca frullata (anacardi) non si cuociono: si rassodano in frigorifero.',
       macrobiotico: 'Sciogli kuzu o amido nel liquido freddo, poi porta a bollore mescolando e cuoci 1-2 minuti, finché diventa lucida e trasparente. Con l\'agar-agar fai bollire almeno 2 minuti: rapprende raffreddando.',
     },
   },
@@ -140,6 +172,6 @@ export const COTTURA = {
 // - PORZIONE_G: grammi di dolce per una porzione (per muffin e biscotti: per un pezzo);
 // - RESA_TEGLIA: grammi di impasto per ogni cm² di teglia, ricavati dalle ricette modello
 //   (es. pan di Spagna classico 600 g in teglia da 24 cm = 1,3 g/cm²; quattro quarti 800 g in stampo 25x11 = 2,9 g/cm²).
-export const PORZIONE_G = { torta: 90, plumcake: 80, panspagna: 60, muffin: 85, biscotti: 20, frolla: 50, crema: 80 };
+export const PORZIONE_G = { torta: 90, plumcake: 80, panspagna: 60, muffin: 85, biscotti: 20, frolla: 50, crema: 80, lievitati: 70 };
 export const RESA_TEGLIA = { torta: 1.8, plumcake: 2.9, panspagna: 1.3, frolla: 1.0 };
 export const NOME_PORZIONE = { muffin: ['muffin', 'muffin'], biscotti: ['biscotto', 'biscotti'] };
