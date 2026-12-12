@@ -138,6 +138,7 @@ function editor(id) {
     <div class="editor">
       <div class="colonna">
         <input class="titolo" id="nome" placeholder="Nome della ricetta" value="${esc(R.nome)}" aria-label="Nome della ricetta">
+        <button class="btn primario largo" id="btnScheda">📋 Ricetta con le dosi</button>
         <div class="riga-campi">
           <label class="campo">Stile<select id="stile">${Object.entries(STILI).map(([k, s]) => `<option value="${k}" ${k === R.stile ? 'selected' : ''}>${s.nome}</option>`).join('')}</select></label>
           <label class="campo">Tipo<select id="tipoR">${Object.entries(TIPI).map(([k, t]) => `<option value="${k}" ${k === R.tipo ? 'selected' : ''}>${t.nome}</option>`).join('')}</select></label>
@@ -173,6 +174,7 @@ function editor(id) {
     sel?.focus();
   };
   $("#btnStampa").onclick = stampa;
+  $('#btnScheda').onclick = mostraScheda;
   $('#btnScala').onclick = apriRidimensiona;
   $('#esporta').onclick = () => S.scaricaJSON(nomeFile(R.nome || 'ricetta') + '.json', { app: 'pasticceria-bilanciata', versione: 1, ricetta: R });
   $('#duplica').onclick = () => {
@@ -312,6 +314,28 @@ function applica(c) {
   avviso('Correzione applicata');
 }
 const arrot = (n) => Math.round(n * 10) / 10;
+
+function mostraScheda() {
+  const a = analizza(R, db, regole);
+  const porz = Number(R.porzioni) || 0;
+  const t = R.teglia;
+  const teglia = t && areaTeglia(t) ? (t.forma === 'tonda' ? `teglia tonda Ø ${t.d} cm` : t.forma === 'quadrata' ? `teglia quadrata ${t.l} cm` : `teglia ${t.l} × ${t.p} cm`) : '';
+  const righe = R.righe.filter((r) => db[r.ing] && Number(r.qta) > 0);
+  apriDialogo(`
+    <h2>${esc(R.nome || 'Ricetta')}</h2>
+    <p class="nota">${esc(STILI[R.stile].nome)} · ${esc(TIPI[R.tipo].nome)}${porz ? ` · ${porz} porzioni` : ''}${teglia ? ` · ${teglia}` : ''}</p>
+    <div class="banner ${a.statoGenerale}"><span class="ico">${STATI[a.statoGenerale].ico}</span><div><strong>${STATI[a.statoGenerale].txt}</strong></div></div>
+    <h3>Ingredienti</h3>
+    <ul class="scheda">${righe.map((r) => {
+      const ing = db[r.ing];
+      const uova = r.ing === 'uovo' && (r.unita || 'g') === 'g' ? ` <small>(circa ${num(r.qta / 50, 1)} uova)</small>` : '';
+      return `<li><span>${esc(ing.nome)}${uova}</span><strong>${num(r.qta, 1)} ${r.unita || 'g'}</strong></li>`;
+    }).join('') || '<li>Nessun ingrediente</li>'}</ul>
+    <p><strong>Peso totale:</strong> ${num(a.totale)} g${porz ? ` · circa ${num(a.totale / porz)} g a porzione` : ''}</p>
+    <p><strong>Allergeni:</strong> ${esc(a.allergeni.join(', ') || 'nessuno tra i 14 principali')}</p>
+    ${R.note ? `<h3>Note</h3><p class="note-stampa">${esc(R.note)}</p>` : ''}
+    <div class="azioni"><button class="btn primario" data-chiudi>Chiudi</button></div>`);
+}
 
 function stampa() {
   const a = analizza(R, db, regole);

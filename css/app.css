@@ -178,3 +178,8 @@ dialog#dialogo::backdrop { background: rgba(0,0,0,.45); }
 table.regole th { text-align: left; font-size: .9rem; color: var(--tenue); padding: 4px; }
 table.regole input { min-height: 44px; padding: 6px 8px; max-width: 110px; }
 .stato-txt.verde, .stato-txt.giallo, .stato-txt.rosso { color: var(--c); }
+.btn.largo { width: 100%; margin: 4px 0 6px; }
+.scheda { list-style: none; padding: 0; margin: 0 0 12px; }
+.scheda li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--bordo); font-size: 1.05rem; }
+.scheda li strong { white-space: nowrap; }
+.note-stampa { white-space: pre-wrap; }
