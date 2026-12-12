@@ -31,7 +31,7 @@ test('TRADIZIONALE - ciambellone: percentuali calcolate a mano', () => {
   vicino(param(a, 'zuccheri').valore, 66.7);          // 200/300
   // grassi: olio 100 + uova 150*8,7% (13,05) + latte 123,6*3,6% (4,45) + farina 300*0,7% (2,1) + limone 0,015 = 119,6 -> 39,9%
   vicino(param(a, 'grassi').valore, 39.9);
-  // acqua: uova 115,65 + latte 108,15 + lievito 0,8 + limone 4,08 = 228,7 -> 76,2%
+  // acqua: uova 115,65 + latte 107,5 + lievito 0,8 + limone 4,08 + zucchero 1 = 229 -> 76,3%
   vicino(param(a, 'acqua').valore, 76.2);
   vicino(param(a, 'uova').valore, 50);
   vicino(param(a, 'lievito').valore, 5.3);
@@ -135,7 +135,7 @@ test('SOSTITUZIONE burro -> olio: stesso grasso e acqua del burro compensata', (
 test('SOSTITUZIONE zucchero -> malto: stessi zuccheri e liquidi ridotti', () => {
   const r = modello('m-ciambellone');
   const s = sostituzione(r, 1, 'maltoriso', db, 'macrobiotico');
-  assert.equal(s.righe[1].qta, 431); // 200 / 0,464
+  assert.equal(s.righe[1].qta, 429); // 200 x 0,995 / 0,464
   const prima = analizza(r, db, REGOLE_BASE), dopo = analizza({ ...r, righe: s.righe }, db, REGOLE_BASE);
   vicino(dopo.quantita.zuccheri, prima.quantita.zuccheri, 1);
   vicino(dopo.quantita.acqua, prima.quantita.acqua, 1.5);

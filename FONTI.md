@@ -14,7 +14,11 @@ Gli ingredienti segnati con `*` hanno valori **indicativi**.
 - **Amasake**: non ho trovato una fonte affidabile. Il valore è segnaposto: inserisci quello della tua etichetta.
 - **Lievitanti**: il "potere" del bicarbonato (3 volte il lievito per dolci) e la forza dell'agar rispetto all'amido sono **convenzioni dell'app**, approssimate.
 
-Da fare: confrontare uno per uno tutti i valori con le schede CREA e USDA e aggiornare quelli che differiscono.
+### Verifica del 12 dicembre 2026
+- **CREA (verificati sul sito ufficiale alimentinutrizione.it)**: burro, uovo intero, tuorlo, albume, farine 00, 0 e integrale, latte intero e parzialmente scremato, yogurt intero, ricotta, zucchero, olio extravergine, panna 35%. Corretti: zuccheri del burro (1,1 g), acqua di latte intero (87,0) e parzialmente scremato (88,5), farina integrale (13,4), tuorlo e albume (passati da USDA a CREA), panna (da etichetta a CREA).
+- **Zucchero**: il CREA scrive 104,5 g di zuccheri perché li esprime come monosaccaridi; nell'app si usa il peso reale, 99,5 g di saccarosio e 0,5 g di acqua.
+- **Farine tipo 1 e tipo 2**: non sono nelle tabelle CREA. Valori stimati a metà tra la farina 0 e la integrale, segnati come indicativi.
+- **USDA**: verifica non ancora fatta, perché la banca dati ha rifiutato le richieste (limite giornaliero della chiave di prova). I valori USDA restano quelli di riferimento, segnalati come "da ricontrollare".
 
 ## Intervalli di bilanciamento
 Le percentuali sono sul peso della **farina** (farine + amidi). Per le creme sono sul peso dei **liquidi**.
