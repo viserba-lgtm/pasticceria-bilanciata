@@ -263,11 +263,11 @@ function apriProponi() {
     <div class="scelte tre">
       ${conTeglia ? `<label class="scelta"><input type="radio" name="obModo" value="teglia" ${modo0 === 'teglia' ? 'checked' : ''}><span><strong>Teglia</strong></span></label>` : ''}
       <label class="scelta"><input type="radio" name="obModo" value="porzioni" ${modo0 === 'porzioni' ? 'checked' : ''}><span><strong>${np ? 'Numero di ' + np[1] : 'Porzioni'}</strong></span></label>
-      <label class="scelta"><input type="radio" name="obModo" value="farina"><span><strong>${TIPI[tipo].base === 'liquido' ? 'Liquido (g)' : 'Farina (g)'}</strong><small>per chi preferisce</small></span></label>
+      <label class="scelta"><input type="radio" name="obModo" value="farina"><span><strong>${TIPI[tipo].base === 'liquido' ? 'Liquido (g)' : TIPI[tipo].base === 'totale' ? 'Peso totale (g)' : 'Farina (g)'}</strong><small>per chi preferisce</small></span></label>
     </div>
     ${conTeglia ? `<div data-ob="teglia">${campiTeglia('oT', t0)}</div>` : ''}
     <div data-ob="porzioni"><label class="campo">${np ? `Quanti ${np[1]}?` : 'Quante porzioni?'}<input id="obPorz" type="number" inputmode="numeric" min="1" value="${esc(R.porzioni || (np ? 12 : 8))}"></label></div>
-    <div data-ob="farina"><label class="campo">${TIPI[tipo].base === 'liquido' ? 'Liquido in tutto (g)' : 'Farina in tutto (g)'}<input id="obFarina" type="number" inputmode="numeric" min="10" value="${BASE_PREDEFINITA[tipo]}"></label></div>
+    <div data-ob="farina"><label class="campo">${TIPI[tipo].base === 'liquido' ? 'Liquido in tutto (g)' : TIPI[tipo].base === 'totale' ? 'Peso totale del dolce (g)' : 'Farina in tutto (g)'}<input id="obFarina" type="number" inputmode="numeric" min="10" value="${BASE_PREDEFINITA[tipo]}"></label></div>
     <div id="obAnteprima"></div>
     <div class="azioni"><button class="btn" data-chiudi>Annulla</button><button class="btn primario" id="obApplica">Usa queste dosi</button></div>`,
   (d) => {
@@ -543,7 +543,7 @@ function disegnaRighe() {
 function aggiornaAnalisi() {
   aggiornaCosto();
   const a = analizza(R, db, regole);
-  const baseNome = a.tipoBase === 'liquido' ? 'liquidi' : 'farina';
+  const baseNome = a.tipoBase === 'liquido' ? 'liquidi' : a.tipoBase === 'totale' ? 'totale' : 'farina';
 
   // percentuali per riga
   for (const p of a.righe) {
@@ -554,7 +554,7 @@ function aggiornaAnalisi() {
 
   const porz = Number(R.porzioni) || 0;
   $('#totali').innerHTML = `<div><strong>Totale impasto:</strong> ${num(a.totale)} g${porz ? ` · ${num(a.totale / porz)} g a porzione` : ''}</div>
-    <div><strong>${a.tipoBase === 'liquido' ? 'Liquidi (base di calcolo)' : 'Farine (base di calcolo)'}:</strong> ${num(a.base)} g</div>`;
+    <div><strong>${a.tipoBase === 'liquido' ? 'Liquidi (base di calcolo)' : a.tipoBase === 'totale' ? 'Peso totale (base di calcolo)' : 'Farine (base di calcolo)'}:</strong> ${num(a.base)} g</div>`;
 
   const voci = [...a.semaforo, ...a.avvisiStile];
   const stato = R.righe.length ? a.statoGenerale : 'giallo';
@@ -647,7 +647,7 @@ function mostraScheda() {
 
 function stampa() {
   const a = analizza(R, db, regole);
-  const baseNome = a.tipoBase === 'liquido' ? 'liquidi' : 'farina';
+  const baseNome = a.tipoBase === 'liquido' ? 'liquidi' : a.tipoBase === 'totale' ? 'totale' : 'farina';
   $('#stampa').innerHTML = `
     <h1>${esc(R.nome || 'Ricetta')}</h1>
     <p>${esc(STILI[R.stile].nome)} · ${esc(TIPI[R.tipo].nome)}${R.porzioni ? ` · ${R.porzioni} porzioni` : ''}</p>
@@ -938,7 +938,7 @@ function schedaIngrediente(id) {
 }
 
 // ---------- Regole e fonti (modificabili)
-const PARAM_PER_BASE = { farina: ['zuccheri', 'grassi', 'acqua', 'uova', 'lievito', 'lievitoBirra', 'sale', 'integrali'], liquido: ['zuccheri', 'uova', 'addensanti'] };
+const PARAM_PER_BASE = { farina: ['zuccheri', 'grassi', 'acqua', 'uova', 'lievito', 'lievitoBirra', 'sale', 'integrali'], liquido: ['zuccheri', 'uova', 'addensanti'], totale: ['zuccheri', 'grassi', 'addensanti'] };
 function fonti() {
   const utente = S.regoleUtente();
   app.innerHTML = `

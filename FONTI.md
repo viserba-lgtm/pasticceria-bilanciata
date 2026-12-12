@@ -56,6 +56,13 @@ Regole proprie, separate da quelle classiche:
 
 Gli intervalli sono ricavati da ricette di dolci in stile macrobiotico e "macromediterraneo" pubblicate online, per esempio adattamenti dai libri di Franco Berrino come *Ventun giorni per rinascere*. Le fonti con numeri precisi sono poche: gli intervalli vanno verificati con l'esperienza.
 
+## Dolci al cucchiaio (indicativo)
+Percentuali sul **peso totale** del dolce (non sulla farina). Gli addensanti sono in "amido equivalente": amido e kuzu 1, farina 0,6, gelatina 4, agar-agar 8, semi di chia 0,4 (forze indicative dell'app).
+- **Tradizionale**: proporzioni tipiche di budino al latte, panna cotta e tiramisù casalinghi.
+- **Vegetale**: *Cucina botanica*, crema del tiramisù p. 220 (zuccheri 11%, grassi 30%), cheesecake ai fichi p. 149 (zuccheri 5%, grassi 8%, agar), budino di chia p. 131 (zuccheri 2%, chia come addensante).
+- **Salutare** e **macrobiotico**: intervalli dell'app, indicativi.
+Porzione: circa 120 g.
+
 ## Lievitati negli altri stili
 Per ora i lievitati tradizionali, salutari e macrobiotici usano gli stessi intervalli di quelli vegetali, segnati come indicativi: una brioche classica con burro e uova ha più grassi.
 

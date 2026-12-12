@@ -232,3 +232,15 @@ test('LIEVITATI: lievito di birra secco e fresco in secco equivalente, dosi da p
   const farina = p.righe.find((x) => x.ing === 'farina0').qta;
   vicino((fresco * 0.45) / farina * 100, 1.45, 0.15); // a metà di 1,1-1,8%
 });
+
+test('DOLCI AL CUCCHIAIO: percentuali sul peso totale e dosi da porzioni', () => {
+  const a = analizza(modello('m-pannacotta'), db, REGOLE_BASE);
+  // panna 500 ml = 500 g; totale 590 g; zuccheri 80 x 99,5% + panna 17 = 96,6 -> solo aggiunti: 79,6 / 590 = 13,5%
+  vicino(a.base, 590, 0.01);
+  vicino(param(a, 'zuccheri').valore, 13.5, 0.2);
+  vicino(param(a, 'addensanti').valore, 5.4, 0.1); // gelatina 8 g x 4 = 32 g amido equivalente
+  const r = { stile: 'tradizionale', tipo: 'cucchiaio', righe: ['latte', 'zucchero', 'amidomais', 'cacao'].map((ing) => ({ ing, qta: '' })) };
+  const p = dosiPerObiettivo(r, db, REGOLE_BASE, { modo: 'porzioni', porzioni: 6 });
+  vicino(p.totale, 720, 10); // 6 x 120 g
+  assert.equal(analizza({ ...r, righe: p.righe }, db, REGOLE_BASE).statoGenerale, 'verde');
+});

@@ -20,6 +20,7 @@ export const TIPI = {
   frolla: { nome: 'Frolla / crostata', base: 'farina' },
   lievitati: { nome: 'Lievitati dolci (lievito di birra)', base: 'farina' },
   crema: { nome: 'Crema / farcitura', base: 'liquido' },
+  cucchiaio: { nome: 'Dolci al cucchiaio', base: 'totale' },
 };
 
 // Cosa misura ogni parametro (testi per il semaforo).
@@ -92,6 +93,15 @@ export const REGOLE_BASE = {
   },
 };
 
+// Dolci al cucchiaio (budini, panna cotta, tiramisù, mousse, cheesecake senza forno): percentuali sul PESO TOTALE.
+REGOLE_BASE.tradizionale.cucchiaio = {
+  zuccheri: [10, 22], grassi: [2, 35], addensanti: [0, 10],
+  fonte: 'Proporzioni tipiche di ricette casalinghe classiche: budino al latte (500 g latte, 80-100 g zucchero, 40 g amido), panna cotta (500 g panna, 80-100 g zucchero, 8-10 g gelatina), tiramisù (500 g mascarpone, 4-5 uova, 100-125 g zucchero).',
+  nota: 'I grassi vanno dal budino al latte (pochi) alla panna cotta e al tiramisù (molti): l\'intervallo è largo apposta.', indicativo: true,
+};
+REGOLE_BASE.salutare.cucchiaio = { zuccheri: [6, 15], grassi: [2, 25], addensanti: [0, 10], indicativo: true };
+REGOLE_BASE.macrobiotico.cucchiaio = { zuccheri: [4, 15], grassi: [0, 20], addensanti: [2, 10], nota: 'Budini macrobiotici: bevanda vegetale o succo di mela addensati con kuzu o agar-agar, dolcificati con malto.', indicativo: true };
+
 // Stile Vegetale: intervalli ricavati dalle ricette di Carlotta Perego, "Cucina botanica" (vedi FONTI.md).
 const CB = 'Carlotta Perego, Cucina botanica';
 REGOLE_BASE.vegetale = {
@@ -102,6 +112,7 @@ REGOLE_BASE.vegetale = {
   biscotti: { zuccheri: [15, 45], grassi: [20, 45], acqua: [20, 45], lievito: [1, 3.5], sale: [0.2, 1.2], fonte: `${CB}: biscotti allo zenzero (p. 213), al pistacchio (p. 155), all'avena (p. 214). Con molta frutta secca i grassi salgono.`, indicativo: true },
   frolla: { zuccheri: [10, 25], grassi: [18, 32], acqua: [18, 30], lievito: [1.5, 3.5], sale: [0.4, 1.5], fonte: `${CB}: frolla dell'apple pie (p. 179), biscotti ripieni di pere (p. 174), crostatine (p. 152), crostata con crema allo yogurt (p. 120). Frolla all'olio di semi, molto coerente tra le quattro ricette.` },
   lievitati: { zuccheri: [8, 20], grassi: [4, 16], acqua: [44, 55], lievitoBirra: [1.1, 1.8], sale: [0.8, 1.2], fonte: `${CB}: cinnamon rolls (p. 210) e babka (p. 186).`, indicativo: true },
+  cucchiaio: { zuccheri: [1, 15], grassi: [3, 32], addensanti: [0, 10], fonte: `${CB}: crema del tiramisù (p. 220), cheesecake scomposta ai fichi (p. 149), budino di semi di chia (p. 131). Creme di anacardi frullati, addensate con agar-agar o semi di chia.`, indicativo: true },
   crema: { zuccheri: [8, 25], addensanti: [4, 10], nota: 'Per le creme vegetali l\'app usa per ora regole simili al macrobiotico.', indicativo: true },
 };
 REGOLE_BASE.vegetale._fonte = 'Intervalli ricavati da 18 ricette di dolci di Carlotta Perego, Cucina botanica (Gribaudo). Le frolle sono già coerenti; torte, muffin e lievitati vanno confermati con altre ricette.';
@@ -157,6 +168,14 @@ export const COTTURA = {
   muffin: { temp: [180, 190], tempo: [20, 25], prova: 'stecchino asciutto al centro' },
   biscotti: { temp: [170, 180], tempo: [12, 18], prova: 'bordi appena dorati: induriscono raffreddando' },
   frolla: { temp: [170, 180], tempo: [30, 40], prova: 'bordi e fondo dorati (per biscotti di frolla: 12-15 minuti)' },
+  cucchiaio: {
+    fornello: {
+      tradizionale: 'Budino: porta a bollore il latte con amido e zucchero mescolando, cuoci 1-2 minuti. Panna cotta: scalda la panna senza bollire e sciogli la gelatina ammollata. Poi almeno 4 ore in frigorifero.',
+      salutare: 'Budino: porta a bollore mescolando e cuoci 1-2 minuti da quando addensa. Con l\'agar-agar fai bollire 2 minuti. Poi almeno 3-4 ore in frigorifero.',
+      macrobiotico: 'Sciogli kuzu o agar-agar nel liquido freddo, porta a bollore mescolando (kuzu 1-2 minuti finché è trasparente, agar almeno 2 minuti). Rapprende raffreddando: 2-3 ore in frigorifero.',
+      vegetale: 'Creme di anacardi: frulla e metti in frigorifero almeno 2 ore. Con l\'agar-agar fai bollire 2 minuti nel latte vegetale. Budino di chia: almeno 2 ore (meglio una notte) in frigorifero.',
+    },
+  },
   lievitati: { temp: [175, 185], tempo: [25, 35], prova: 'superficie dorata; prima di infornare l\'impasto deve raddoppiare di volume (circa 1-3 ore)' },
   crema: {
     fornello: {
@@ -172,6 +191,6 @@ export const COTTURA = {
 // - PORZIONE_G: grammi di dolce per una porzione (per muffin e biscotti: per un pezzo);
 // - RESA_TEGLIA: grammi di impasto per ogni cm² di teglia, ricavati dalle ricette modello
 //   (es. pan di Spagna classico 600 g in teglia da 24 cm = 1,3 g/cm²; quattro quarti 800 g in stampo 25x11 = 2,9 g/cm²).
-export const PORZIONE_G = { torta: 90, plumcake: 80, panspagna: 60, muffin: 85, biscotti: 20, frolla: 50, crema: 80, lievitati: 70 };
+export const PORZIONE_G = { torta: 90, plumcake: 80, panspagna: 60, muffin: 85, biscotti: 20, frolla: 50, crema: 80, lievitati: 70, cucchiaio: 120 };
 export const RESA_TEGLIA = { torta: 1.8, plumcake: 2.9, panspagna: 1.3, frolla: 1.0 };
 export const NOME_PORZIONE = { muffin: ['muffin', 'muffin'], biscotti: ['biscotto', 'biscotti'] };

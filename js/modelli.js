@@ -66,4 +66,19 @@ export const MODELLI = [
     righe: [R('farina0', 300), R('farina1', 200), R('zcanna', 70), R('soia', 260, 'ml'), R('oliogirasole', 50), R('birrasecco', 7), R('sale', 5)],
     note: 'Lasciar lievitare finché raddoppia (1-3 ore), formare e far lievitare ancora 1 ora.',
   },
+  {
+    id: 'm-pannacotta', nome: 'Panna cotta', stile: 'tradizionale', tipo: 'cucchiaio', porzioni: 5,
+    righe: [R('panna', 500, 'ml'), R('zucchero', 80), R('gelatina', 8), R('vaniglia', 2)],
+    note: 'Gelatina ammollata in acqua fredda e sciolta nella panna calda (non bollente). 4 ore in frigorifero.',
+  },
+  {
+    id: 'm-budinochia', nome: 'Budino di chia al latte vegetale', stile: 'vegetale', tipo: 'cucchiaio', porzioni: 4,
+    righe: [R('soia', 400, 'ml'), R('chia', 60), R('acero', 50), R('vaniglia', 1), R('fragole', 200)],
+    note: 'Una notte in frigorifero. Fragole a pezzi sopra, al momento di servire.',
+  },
+  {
+    id: 'm-budinokuzu', nome: 'Budino di mela al kuzu', stile: 'macrobiotico', tipo: 'cucchiaio', porzioni: 4,
+    righe: [R('succomela', 300, 'ml'), R('bevriso', 200, 'ml'), R('maltoriso', 30), R('kuzu', 30), R('salemarino', 0.5), R('limone', 2)],
+    note: 'Sciogliere il kuzu nel liquido freddo, portare a bollore mescolando finché diventa trasparente.',
+  },
 ];

@@ -86,6 +86,7 @@ export const INGREDIENTI_BASE = [
   I('bevmandorla', 'Bevanda di mandorla', 'liquido', [96.0, 0.1, 1.1, 0.5], { allergeni: ['frutta a guscio'], densita: 1.02, fonte: 'ETICHETTA', indicativo: true }),
   I('limonesucco', 'Succo di limone', 'liquido', [92.3, 2.5, 0.2, 0.4], { densita: 1.03, fonte: 'USDA' }),
   I('zucca', 'Purea di zucca cotta', 'liquido', [93.7, 2.1, 0.1, 0.7], { fonte: 'USDA', nota: 'Nei muffin vegetali sostituisce parte del grasso e dei liquidi.' }),
+  I('yogsoia', 'Yogurt di soia (bianco)', 'liquido', [85, 1.5, 2.5, 4], { allergeni: ['soia'], fonte: 'ETICHETTA', indicativo: true }),
   I('yogurt', 'Yogurt intero', 'liquido', [87.0, 4.3, 3.9, 3.8], { animale: true, allergeni: ['latte'], macro: 'no', fonte: 'CREA' }),
   I('panna', 'Panna da montare (35% grassi)', 'liquido', [58.5, 3.4, 35.0, 2.3], { animale: true, allergeni: ['latte'], macro: 'no', densita: 1.0, fonte: 'CREA' }),
 
@@ -108,6 +109,7 @@ export const INGREDIENTI_BASE = [
 
   // ADDENSANTI
   I('kuzu', 'Kuzu', 'addensante', [14, 0, 0.1, 0.2], { fonte: 'ETICHETTA', indicativo: true }),
+  I('gelatina', 'Gelatina in fogli (colla di pesce)', 'addensante', [13, 0, 0.1, 85.6], { potereAddensante: 4, animale: true, macro: 'no', fonte: 'USDA', indicativo: true, nota: 'Di origine animale. Va ammollata e sciolta nel liquido caldo, senza bollire. Forza indicativa: circa metà dell\'agar-agar.' }),
   I('agar', 'Agar-agar in polvere', 'addensante', [16.3, 0, 0, 0.5], { fonte: 'USDA', indicativo: true, nota: 'Molto più forte del kuzu: bastano pochi grammi per mezzo litro.' }),
 
   // ALTRO
@@ -120,7 +122,10 @@ export const INGREDIENTI_BASE = [
   I('anacardi', 'Anacardi', 'altro', [5.2, 5.9, 43.9, 18.2], { allergeni: ['frutta a guscio'], fonte: 'USDA' }),
   I('cocco', 'Cocco rapè (disidratato)', 'altro', [3, 6.4, 64.5, 6.9], { fonte: 'USDA' }),
   I('lino', 'Semi di lino', 'altro', [7, 1.6, 42.2, 18.3], { fonte: 'USDA' }),
-  I('chia', 'Semi di chia', 'altro', [5.8, 0, 30.7, 16.5], { fonte: 'USDA' }),
+  I('chia', 'Semi di chia', 'altro', [5.8, 0, 30.7, 16.5], { potereAddensante: 0.4, fonte: 'USDA', nota: 'Assorbono liquido e addensano: nei dolci al cucchiaio valgono come addensante (forza indicativa).' }),
+  I('fichi', 'Fichi freschi', 'altro', [79.1, 16.3, 0.3, 0.8], { fonte: 'USDA' }),
+  I('fragole', 'Fragole', 'altro', [91, 4.9, 0.3, 0.7], { pezzi: true, fonte: 'USDA' }),
+  I('mascarpone', 'Mascarpone', 'altro', [48, 3.5, 42, 5], { animale: true, allergeni: ['latte'], macro: 'no', fonte: 'ETICHETTA', indicativo: true }),
   I('confettura', 'Confettura (per farcire)', 'altro', [30, 48.5, 0.1, 0.4], { aggiunto: true, pezzi: true, fonte: 'USDA', indicativo: true }),
   I('mele', 'Mele fresche (a pezzi)', 'altro', [85.6, 10.4, 0.2, 0.3], { pezzi: true, fonte: 'USDA' }),
   I('ricotta', 'Ricotta vaccina', 'altro', [75.7, 3.5, 10.9, 8.8], { animale: true, allergeni: ['latte'], macro: 'no', fonte: 'CREA' }),
