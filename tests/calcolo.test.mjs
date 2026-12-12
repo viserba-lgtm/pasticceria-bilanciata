@@ -1,7 +1,7 @@
 // Prove dei calcoli: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analizza, scala, sostituzione, alternative, areaTeglia, consigliCottura, costoRicetta, mediaStelle, proponiDosi } from '../js/calcolo.js';
+import { analizza, scala, sostituzione, alternative, areaTeglia, consigliCottura, costoRicetta, mediaStelle, proponiDosi, dosiPerObiettivo } from '../js/calcolo.js';
 import { INGREDIENTI_BASE } from '../js/ingredienti.js';
 import { REGOLE_BASE } from '../js/regole.js';
 import { MODELLI } from '../js/modelli.js';
@@ -198,4 +198,18 @@ test('PROPOSTA DOSI: uova intere arrotondate a 50 g e avviso se manca un liquido
   assert.ok(p.note.some((n) => /un liquido/.test(n) && /un grasso/.test(n)));
   const senzaFarina = proponiDosi({ stile: 'tradizionale', tipo: 'torta', righe: [{ ing: 'zucchero' }] }, db, REGOLE_BASE);
   assert.ok(senzaFarina.errore);
+});
+
+test('DOSI DA PORZIONI O TEGLIA: il peso totale corrisponde e il semaforo resta verde', () => {
+  const r = { stile: 'macrobiotico', tipo: 'torta', righe: ['farina2', 'farro', 'maltoriso', 'oliomais', 'soia', 'lievitocremor', 'salemarino', 'mele'].map((ing) => ({ ing, qta: '' })) };
+  const t = dosiPerObiettivo(r, db, REGOLE_BASE, { modo: 'teglia', teglia: { forma: 'tonda', d: 24 } });
+  vicino(t.totale, Math.PI * 144 * 1.8, 15); // circa 814 g
+  assert.equal(analizza({ ...r, righe: t.righe }, db, REGOLE_BASE).statoGenerale, 'verde');
+  const p = dosiPerObiettivo(r, db, REGOLE_BASE, { modo: 'porzioni', porzioni: 10 });
+  vicino(p.totale, 900, 15);
+  assert.equal(p.tegliaConsigliata.forma, 'tonda');
+  const trad = { stile: 'tradizionale', tipo: 'panspagna', righe: ['uovo', 'zucchero', 'farina00', 'fecola'].map((ing) => ({ ing, qta: '' })) };
+  const ps = dosiPerObiettivo(trad, db, REGOLE_BASE, { modo: 'teglia', teglia: { forma: 'tonda', d: 24 } });
+  assert.equal(ps.righe.find((x) => x.ing === 'uovo').qta % 50, 0);
+  vicino(ps.totale, 588, 40);
 });

@@ -1,7 +1,7 @@
 // Interfaccia dell'app: schermate, editor della ricetta, semaforo, archivio.
-import { analizza, alternative, sostituzione, scala, areaTeglia, consigliCottura, costoRicetta, mediaStelle, proponiDosi, BASE_PREDEFINITA } from './calcolo.js';
+import { analizza, alternative, sostituzione, scala, areaTeglia, consigliCottura, costoRicetta, mediaStelle, dosiPerObiettivo, BASE_PREDEFINITA } from './calcolo.js';
 import { CATEGORIE, FONTI, ALLERGENI, INGREDIENTI_BASE } from './ingredienti.js';
-import { STILI, TIPI, PARAMETRI, REGOLE_BASE } from './regole.js';
+import { STILI, TIPI, PARAMETRI, REGOLE_BASE, RESA_TEGLIA, NOME_PORZIONE } from './regole.js';
 import { MODELLI } from './modelli.js';
 import * as S from './store.js';
 
@@ -83,11 +83,12 @@ function nuova() {
     <label class="campo">Che cosa prepari?
       <select id="tipo">${Object.entries(TIPI).map(([k, t]) => `<option value="${k}">${t.nome}</option>`).join('')}</select>
     </label>
-    <h2>Da dove parti?</h2>
-    <div class="griglia-btn">
-      <button class="btn grande primario" id="daZero">Scelgo gli ingredienti, l'app calcola le dosi</button>
-      <button class="btn grande" id="daFile">Da un file salvato</button>
-    </div>
+    <button class="btn grande primario largo" id="daZero">🪄 Scegli gli ingredienti → l'app calcola le dosi</button>
+    <p class="nota">Poi indichi la teglia o le porzioni: tutte le quantità, farina compresa, le calcola l'app.</p>
+    <details class="riquadro"><summary>Altri modi di partire</summary>
+      <button class="btn largo" id="daFile">Da un file salvato</button>
+      <p class="nota">Oppure da un modello, qui sotto.</p>
+    </details>
     <input type="file" id="file" accept=".json,application/json" hidden>
     <h2>Oppure da un modello</h2>
     <div class="lista" id="modelli"></div>
@@ -155,7 +156,7 @@ function editor(id) {
         <div id="righe"></div>
         <div class="griglia-btn stretta">
           <button class="btn primario" id="scegliIng">☑ Scegli gli ingredienti</button>
-          <button class="btn primario" id="proponi">🪄 Calcola le dosi</button>
+          <button class="btn primario" id="proponi">🪄 Calcola le dosi (teglia o porzioni)</button>
           <button class="btn" id="aggiungi">＋ Aggiungi un ingrediente</button>
         </div>
         <div class="totali" id="totali"></div>
@@ -228,7 +229,7 @@ function apriSceltaIngredienti() {
       <fieldset class="gruppo-scelta"><legend>${nome}</legend>
         ${gruppi[c].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((i) => `<label class="check" data-nome="${esc(i.nome.toLowerCase())}"><input type="checkbox" value="${i.id}" ${scelti.has(i.id) ? 'checked' : ''}> ${esc(i.nome)}</label>`).join('')}
       </fieldset>`).join('')}</div>
-    <div class="azioni barra-fissa"><button class="btn" data-chiudi>Annulla</button><button class="btn primario" id="sceltaOk">Avanti: calcola le dosi</button></div>`,
+    <div class="azioni barra-fissa"><button class="btn" data-chiudi>Annulla</button><button class="btn primario" id="sceltaOk">Avanti: teglia o porzioni</button></div>`,
   (d) => {
     $('#cercaScelta', d).oninput = (e) => {
       const q = e.target.value.trim().toLowerCase();
@@ -250,35 +251,62 @@ function apriSceltaIngredienti() {
 
 function apriProponi() {
   if (!R.righe.length) { apriSceltaIngredienti(); return; }
-  const crema = TIPI[R.tipo].base === 'liquido';
-  const attuale = analizza(R, db, regole).base;
-  const base0 = Math.round(attuale) || BASE_PREDEFINITA[R.tipo];
+  const tipo = R.tipo;
+  const conTeglia = !!RESA_TEGLIA[tipo];
+  const np = NOME_PORZIONE[tipo];
+  const t0 = R.teglia || (tipo === 'plumcake' ? { forma: 'rettangolare', l: 25, p: 11 } : { forma: 'tonda', d: tipo === 'frolla' ? 24 : 22 });
+  const modo0 = conTeglia && !R.porzioniScelte ? 'teglia' : 'porzioni';
   apriDialogo(`
-    <h2>Calcola le dosi</h2>
-    <p class="nota">L'app sceglie le quantità in modo che ogni voce del semaforo stia a metà del suo intervallo, per lo stile ${esc(STILI[R.stile].nome)}.</p>
-    <label class="campo">${crema ? 'Quanto liquido vuoi usare in tutto (g)?' : 'Quanta farina vuoi usare in tutto (g)?'}
-      <input id="pBase" type="number" inputmode="numeric" min="10" value="${base0}"></label>
-    <p class="nota">${crema ? 'Per esempio 500 g di latte per una crema per 6-8 persone.' : 'Per esempio 250-300 g per una torta da 22-24 cm.'} Dopo potrai anche ridimensionare per teglia o porzioni.</p>
-    <div id="pAnteprimaDosi"></div>
-    <div class="azioni"><button class="btn" data-chiudi>Annulla</button><button class="btn primario" id="pApplica">Usa queste dosi</button></div>`,
+    <h2>Quanto ne vuoi fare?</h2>
+    <p class="nota">Scegli la teglia${np ? '' : ' o le porzioni'}: l'app calcola tutte le quantità, farina compresa, con il semaforo equilibrato per lo stile ${esc(STILI[R.stile].nome)}.</p>
+    <div class="scelte tre">
+      ${conTeglia ? `<label class="scelta"><input type="radio" name="obModo" value="teglia" ${modo0 === 'teglia' ? 'checked' : ''}><span><strong>Teglia</strong></span></label>` : ''}
+      <label class="scelta"><input type="radio" name="obModo" value="porzioni" ${modo0 === 'porzioni' ? 'checked' : ''}><span><strong>${np ? 'Numero di ' + np[1] : 'Porzioni'}</strong></span></label>
+      <label class="scelta"><input type="radio" name="obModo" value="farina"><span><strong>${TIPI[tipo].base === 'liquido' ? 'Liquido (g)' : 'Farina (g)'}</strong><small>per chi preferisce</small></span></label>
+    </div>
+    ${conTeglia ? `<div data-ob="teglia">${campiTeglia('oT', t0)}</div>` : ''}
+    <div data-ob="porzioni"><label class="campo">${np ? `Quanti ${np[1]}?` : 'Quante porzioni?'}<input id="obPorz" type="number" inputmode="numeric" min="1" value="${esc(R.porzioni || (np ? 12 : 8))}"></label></div>
+    <div data-ob="farina"><label class="campo">${TIPI[tipo].base === 'liquido' ? 'Liquido in tutto (g)' : 'Farina in tutto (g)'}<input id="obFarina" type="number" inputmode="numeric" min="10" value="${BASE_PREDEFINITA[tipo]}"></label></div>
+    <div id="obAnteprima"></div>
+    <div class="azioni"><button class="btn" data-chiudi>Annulla</button><button class="btn primario" id="obApplica">Usa queste dosi</button></div>`,
   (d) => {
-    let proposta = null;
+    let ris = null;
+    const modo = () => $('input[name=obModo]:checked', d).value;
     const calcola = () => {
-      proposta = proponiDosi(R, db, regole, Number($('#pBase', d).value) || base0);
-      const a = analizza({ ...R, righe: proposta.righe }, db, regole);
-      $('#pAnteprimaDosi', d).innerHTML = proposta.errore ? `<p class="riquadro">⚠ ${esc(proposta.note[0])}</p>` : `
-        <div class="banner ${a.statoGenerale}"><span class="ico">${STATI[a.statoGenerale].ico}</span><div><strong>${STATI[a.statoGenerale].txt}</strong><small>Totale circa ${num(a.totale)} g</small></div></div>
-        <ul class="scheda">${proposta.righe.map((r) => `<li><span>${esc(db[r.ing].nome)}${r.ing === 'uovo' ? ` <small>(${num(r.qta / 50)} uova)</small>` : ''}</span><strong>${num(r.qta, 1)} ${r.unita}</strong></li>`).join('')}</ul>
-        ${proposta.note.map((n) => `<p class="nota">ℹ ${esc(n)}</p>`).join('')}`;
-      $('#pApplica', d).disabled = !!proposta.errore;
+      d.querySelectorAll('[data-ob]').forEach((el) => { el.hidden = el.dataset.ob !== modo(); });
+      if (conTeglia) {
+        const f = $('#oTforma', d).value;
+        d.querySelector('.oTd').hidden = f !== 'tonda';
+        d.querySelector('.oTl').hidden = f === 'tonda';
+        d.querySelector('.oTp').hidden = f !== 'rettangolare';
+      }
+      const ob = { modo: modo(), porzioni: $('#obPorz', d).value, farina: $('#obFarina', d).value, teglia: conTeglia ? leggiTeglia(d, 'oT') : null };
+      ris = dosiPerObiettivo(R, db, regole, ob);
+      $('#obApplica', d).disabled = !!ris.errore;
+      if (ris.errore) { $('#obAnteprima', d).innerHTML = `<p class="riquadro">⚠ ${esc(ris.errore)}</p>`; return; }
+      const a = analizza({ ...R, righe: ris.righe }, db, regole);
+      const tc = ris.tegliaConsigliata;
+      const testoTeglia = tc ? (tc.forma === 'tonda' ? `teglia tonda da ${tc.d} cm` : `stampo di circa ${tc.l} × ${tc.p} cm`) : '';
+      $('#obAnteprima', d).innerHTML = `
+        <div class="banner ${a.statoGenerale}"><span class="ico">${STATI[a.statoGenerale].ico}</span><div><strong>${STATI[a.statoGenerale].txt}</strong>
+          <small>Totale circa ${num(ris.totale)} g · ${ob.modo === 'porzioni' ? '' : `circa ${ris.porzioni} ${np ? np[1] : 'porzioni'}`}${ob.modo === 'porzioni' && testoTeglia ? `adatto a una ${testoTeglia}` : ''}</small></div></div>
+        <ul class="scheda">${ris.righe.map((r) => `<li><span>${esc(db[r.ing].nome)}${r.ing === 'uovo' ? ` <small>(${num(r.qta / 50)} uova)</small>` : ''}</span><strong>${num(r.qta, 1)} ${r.unita}</strong></li>`).join('')}</ul>
+        ${ris.note.map((n) => `<p class="nota">ℹ ${esc(n)}</p>`).join('')}
+        <p class="nota">Quantità per porzione e per teglia sono indicative: se il dolce ti viene troppo alto o basso, cambia la teglia e ricalcola.</p>`;
     };
-    $('#pBase', d).oninput = calcola;
+    d.addEventListener('input', calcola);
+    d.addEventListener('change', calcola);
     calcola();
-    $('#pApplica', d).onclick = () => {
-      R.righe = proposta.righe;
+    $('#obApplica', d).onclick = () => {
+      if (!ris || ris.errore) return;
+      R.righe = ris.righe;
+      R.porzioni = ris.porzioni;
+      R.porzioniScelte = modo() === 'porzioni';
+      if (modo() === 'teglia') R.teglia = leggiTeglia(d, 'oT');
+      else if (ris.tegliaConsigliata) R.teglia = ris.tegliaConsigliata;
       S.salvaRicetta(R);
       d.close();
-      disegnaRighe();
+      editor(R.id);
       avviso('Dosi calcolate');
     };
   });

@@ -53,6 +53,12 @@ Le temperature e i tempi sono per forno statico preriscaldato e teglie di misura
 - Forno ventilato: circa 10–20 °C in meno (Altroconsumo).
 - La nota sui dolcificanti liquidi (malto, miele) che scuriscono prima è un consiglio indicativo, senza una fonte numerica.
 
+## Porzioni e teglie (indicativo)
+Per calcolare le dosi da porzioni o teglia l'app usa:
+- **grammi a porzione**: torta 90, plumcake 80, pan di Spagna 60, frolla/crostata 50, crema 80; un muffin 85, un biscotto 20;
+- **grammi di impasto per cm² di teglia**, ricavati dalle ricette modello: torta 1,8; plumcake 2,9 (quattro quarti 800 g in stampo 25×11); pan di Spagna 1,3 (600 g in teglia da 24 cm); frolla 1,0 (circa 450 g per crostata da 24 cm).
+Sono stime di partenza: si correggono con l'esperienza.
+
 ## Riferimenti consultati
 - [Differenze tra forno statico e ventilato (Altroconsumo)](https://www.altroconsumo.it/elettrodomestici/forni/consigli/differenze-tra-forno-statico-e-forno-ventilato)
 - [Baking: temperature per tipo di prodotto (Jessica Gavin)](https://www.jessicagavin.com/baking/)

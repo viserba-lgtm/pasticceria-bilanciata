@@ -135,3 +135,11 @@ export const COTTURA = {
     },
   },
 };
+
+// Quanto impasto serve (valori indicativi, modificabili in futuro):
+// - PORZIONE_G: grammi di dolce per una porzione (per muffin e biscotti: per un pezzo);
+// - RESA_TEGLIA: grammi di impasto per ogni cm² di teglia, ricavati dalle ricette modello
+//   (es. pan di Spagna classico 600 g in teglia da 24 cm = 1,3 g/cm²; quattro quarti 800 g in stampo 25x11 = 2,9 g/cm²).
+export const PORZIONE_G = { torta: 90, plumcake: 80, panspagna: 60, muffin: 85, biscotti: 20, frolla: 50, crema: 80 };
+export const RESA_TEGLIA = { torta: 1.8, plumcake: 2.9, panspagna: 1.3, frolla: 1.0 };
+export const NOME_PORZIONE = { muffin: ['muffin', 'muffin'], biscotti: ['biscotto', 'biscotti'] };

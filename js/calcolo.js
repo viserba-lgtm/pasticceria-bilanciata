@@ -1,7 +1,7 @@
 // Motore di calcolo: percentuali, bilanciamento, semaforo e suggerimenti in grammi.
 // Funzioni "pure": non toccano la pagina, così si possono provare con i test.
 
-import { TIPI, PARAMETRI, CORRETTORI, SOSTITUZIONI_MACRO, COTTURA } from './regole.js';
+import { TIPI, PARAMETRI, CORRETTORI, SOSTITUZIONI_MACRO, COTTURA, PORZIONE_G, RESA_TEGLIA } from './regole.js';
 
 const tondo = (n, d = 0) => { const f = 10 ** d; return Math.round(n * f) / f; };
 
@@ -505,4 +505,42 @@ export function proponiDosi(ricetta, db, regole, baseG) {
     v.r.qta = ml ? arrotDose(grammiFinali / (v.ing.densita || 1)) : grammiFinali;
   });
   return { righe: voci.map((v) => v.r), note, base: B };
+}
+
+// Dosi a partire da porzioni o teglia: trova la quantità di farina (o di liquido per le creme)
+// che dà il peso totale giusto, poi calcola tutto il resto con proponiDosi.
+const pesoTotale = (righe, db) => righe.reduce((t, r) => t + (db[r.ing] ? grammi(r, db[r.ing]) : 0), 0);
+const MISURE_TONDE = [16, 18, 20, 22, 24, 26, 28, 30];
+
+export function dosiPerObiettivo(ricetta, db, regole, obiettivo) {
+  const tipo = TIPI[ricetta.tipo] ? ricetta.tipo : 'torta';
+  let target = null;
+  if (obiettivo.modo === 'porzioni') target = (Number(obiettivo.porzioni) || 0) * PORZIONE_G[tipo];
+  if (obiettivo.modo === 'teglia') target = areaTeglia(obiettivo.teglia) * (RESA_TEGLIA[tipo] || 0);
+  let base = obiettivo.modo === 'farina' ? Number(obiettivo.farina) || 0 : BASE_PREDEFINITA[tipo];
+  if (obiettivo.modo !== 'farina' && !(target > 0)) return { errore: 'Inserisci le porzioni o le misure della teglia.' };
+  let proposta = proponiDosi(ricetta, db, regole, base);
+  if (proposta.errore) return { errore: proposta.note[0] };
+  if (target) {
+    for (let k = 0; k < 3; k++) { // le uova arrotondate cambiano un po' il peso: due correzioni bastano
+      const tot = pesoTotale(proposta.righe, db);
+      if (!tot) break;
+      base = base * target / tot;
+      proposta = proponiDosi(ricetta, db, regole, base);
+    }
+  }
+  const totale = pesoTotale(proposta.righe, db);
+  const porzioni = obiettivo.modo === 'porzioni' ? Number(obiettivo.porzioni) : Math.max(1, Math.round(totale / PORZIONE_G[tipo]));
+  let tegliaConsigliata = null;
+  if (obiettivo.modo !== 'teglia' && RESA_TEGLIA[tipo]) {
+    const area = totale / RESA_TEGLIA[tipo];
+    if (tipo === 'plumcake') {
+      const l = Math.round(Math.sqrt(area / 0.44)); // stampo lungo circa 2,3 volte la larghezza
+      tegliaConsigliata = { forma: 'rettangolare', l, p: Math.round(area / l) };
+    } else {
+      const d = 2 * Math.sqrt(area / Math.PI);
+      tegliaConsigliata = { forma: 'tonda', d: MISURE_TONDE.reduce((a, b) => (Math.abs(b - d) < Math.abs(a - d) ? b : a)) };
+    }
+  }
+  return { righe: proposta.righe, note: proposta.note, base: Math.round(base), totale, porzioni, tegliaConsigliata };
 }
