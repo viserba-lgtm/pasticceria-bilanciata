@@ -2,7 +2,7 @@
 import { INGREDIENTI_BASE } from './ingredienti.js';
 import { REGOLE_BASE } from './regole.js';
 
-const K = { ricette: 'pb.ricette', ingredienti: 'pb.ingredienti', regole: 'pb.regole' };
+const K = { ricette: 'pb.ricette', ingredienti: 'pb.ingredienti', regole: 'pb.regole', prezzi: 'pb.prezzi' };
 const VERSIONE_DATI = 1;
 
 function leggi(chiave, predefinito) {
@@ -48,9 +48,17 @@ export function eliminaIngredienteUtente(id) {
   delete u[id];
   scrivi(K.ingredienti, u);
 }
+// Prezzi in euro al kg, salvati a parte: non contano come "ingrediente modificato".
+export function prezzi() { return leggi(K.prezzi, {}); }
+export function salvaPrezzo(id, prezzo) {
+  const p = prezzi();
+  if (prezzo > 0) p[id] = prezzo; else delete p[id];
+  scrivi(K.prezzi, p);
+}
 export function dbIngredienti() {
   const db = Object.fromEntries(INGREDIENTI_BASE.map((i) => [i.id, i]));
   for (const [id, ing] of Object.entries(ingredientiUtente())) db[id] = { ...db[id], ...ing };
+  for (const [id, prezzo] of Object.entries(prezzi())) if (db[id]) db[id] = { ...db[id], prezzo };
   return db;
 }
 
@@ -83,7 +91,7 @@ export function regole() {
 export function creaBackup() {
   return {
     app: 'pasticceria-bilanciata', versione: VERSIONE_DATI, data: new Date().toISOString(),
-    ricette: ricette(), ingredienti: ingredientiUtente(), regole: regoleUtente(),
+    ricette: ricette(), ingredienti: ingredientiUtente(), regole: regoleUtente(), prezzi: prezzi(),
   };
 }
 
@@ -103,6 +111,7 @@ export function importa(dati) {
   scrivi(K.ricette, lista);
   if (dati.ingredienti) scrivi(K.ingredienti, { ...ingredientiUtente(), ...dati.ingredienti });
   if (dati.regole) scrivi(K.regole, { ...regoleUtente(), ...dati.regole });
+  if (dati.prezzi) scrivi(K.prezzi, { ...prezzi(), ...dati.prezzi });
   return { aggiunte, aggiornate };
 }
 

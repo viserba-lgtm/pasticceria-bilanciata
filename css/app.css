@@ -185,3 +185,12 @@ table.regole input { min-height: 44px; padding: 6px 8px; max-width: 110px; }
 .note-stampa { white-space: pre-wrap; }
 .cottura-mia { font-size: 1.15rem; }
 #cottura p { margin: 6px 0; }
+.tabella-costo { display: grid; gap: 8px; margin: 8px 0; }
+.riga-costo { display: grid; grid-template-columns: minmax(0, 1fr) 150px 80px; gap: 8px; align-items: center; border-bottom: 1px solid var(--bordo); padding-bottom: 8px; }
+.nome-costo { min-width: 0; }
+.prezzo { display: flex; align-items: center; gap: 4px; }
+.prezzo input { min-height: 44px; padding: 6px 8px; text-align: right; }
+.prezzo span { color: var(--tenue); font-size: .85rem; white-space: nowrap; }
+.costo-val { text-align: right; white-space: nowrap; }
+.costo-totale { font-size: 1.1rem; }
+@media (max-width: 520px) { .riga-costo { grid-template-columns: minmax(0, 1fr) 130px; } .costo-val { grid-column: 2; } }

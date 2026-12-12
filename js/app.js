@@ -1,5 +1,5 @@
 // Interfaccia dell'app: schermate, editor della ricetta, semaforo, archivio.
-import { analizza, alternative, sostituzione, scala, areaTeglia, consigliCottura } from './calcolo.js';
+import { analizza, alternative, sostituzione, scala, areaTeglia, consigliCottura, costoRicetta } from './calcolo.js';
 import { CATEGORIE, FONTI, ALLERGENI, INGREDIENTI_BASE } from './ingredienti.js';
 import { STILI, TIPI, PARAMETRI, REGOLE_BASE } from './regole.js';
 import { MODELLI } from './modelli.js';
@@ -9,6 +9,7 @@ const $ = (sel, el = document) => el.querySelector(sel);
 const app = $('#app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (n, d = 0) => (n == null || isNaN(n) ? '–' : Number(n).toLocaleString('it-IT', { maximumFractionDigits: d, minimumFractionDigits: 0 }));
+const euro = (n) => (n == null || isNaN(n) ? '–' : Number(n).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' }));
 const STATI = { verde: { txt: 'Equilibrato', ico: '●' }, giallo: { txt: 'Da rivedere', ico: '▲' }, rosso: { txt: 'Squilibrato', ico: '■' } };
 
 let db = S.dbIngredienti();
@@ -148,6 +149,8 @@ function editor(id) {
         <div id="righe"></div>
         <button class="btn" id="aggiungi">＋ Aggiungi ingrediente</button>
         <div class="totali" id="totali"></div>
+        <h2>Costo</h2>
+        <div class="riquadro" id="costo"></div>
         <h2>Cottura</h2>
         <div class="riquadro" id="cottura"></div>
         <label class="campo">Note<textarea id="note" rows="4" placeholder="Procedimento, stampo, prove fatte...">${esc(R.note)}</textarea></label>
@@ -193,6 +196,41 @@ function editor(id) {
     }
   };
   disegnaRighe();
+}
+
+function disegnaCosto() {
+  const visti = new Set();
+  const ingr = R.righe.map((r) => db[r.ing]).filter((i) => i && !visti.has(i.id) && visti.add(i.id));
+  $('#costo').innerHTML = ingr.length ? `
+    <p class="nota">Scrivi il prezzo in euro al kg (per i liquidi va bene il prezzo al litro). Il prezzo resta salvato per tutte le ricette.</p>
+    <div class="tabella-costo">${ingr.map((i) => `
+      <div class="riga-costo">
+        <span class="nome-costo">${esc(i.nome)}</span>
+        <label class="prezzo"><input type="number" inputmode="decimal" step="0.01" min="0" data-prezzo="${i.id}" value="${i.prezzo || ''}" placeholder="0,00" aria-label="Prezzo al kg di ${esc(i.nome)}"><span>€/kg</span></label>
+        <strong class="costo-val" data-costo="${i.id}"></strong>
+      </div>`).join('')}</div>
+    <div id="costoTot"></div>` : '<p class="nota">Aggiungi gli ingredienti per calcolare il costo.</p>';
+  $('#costo').querySelectorAll('[data-prezzo]').forEach((el) => {
+    el.addEventListener('input', () => {
+      S.salvaPrezzo(el.dataset.prezzo, Number(el.value.replace(',', '.')) || 0);
+      db = S.dbIngredienti();
+      aggiornaCosto();
+    });
+  });
+  aggiornaCosto();
+}
+
+function aggiornaCosto() {
+  if (!$('#costoTot')) return;
+  const c = costoRicetta(R, db);
+  const perIng = {};
+  for (const r of c.righe) perIng[r.ing] = (perIng[r.ing] || 0) + r.costo;
+  document.querySelectorAll('[data-costo]').forEach((el) => {
+    const id = el.dataset.costo;
+    el.textContent = db[id]?.prezzo ? euro(perIng[id] || 0) : '–';
+  });
+  $('#costoTot').innerHTML = `<p class="costo-totale"><strong>Ricetta intera: ${euro(c.totale)}</strong>${c.perPorzione != null ? ` · <strong>a porzione: ${euro(c.perPorzione)}</strong>` : ' · <span class="nota">indica le porzioni per il costo a porzione</span>'}</p>
+    ${c.mancanti.length ? `<p class="nota">⚠ Manca il prezzo di: ${esc(c.mancanti.join(', '))}. Il totale non lo conta.</p>` : ''}`;
 }
 
 function testoCottura(k) {
@@ -257,6 +295,7 @@ function disegnaRighe() {
     </div>`;
   }).join('');
   disegnaCottura();
+  disegnaCosto();
   $('#righe').innerHTML = html || '<p class="vuoto">Nessun ingrediente. Premi "Aggiungi ingrediente".</p>';
 
   document.querySelectorAll('#righe .riga').forEach((el) => {
@@ -282,6 +321,7 @@ function disegnaRighe() {
 }
 
 function aggiornaAnalisi() {
+  aggiornaCosto();
   const a = analizza(R, db, regole);
   const baseNome = a.tipoBase === 'liquido' ? 'liquidi' : 'farina';
 
@@ -343,6 +383,12 @@ function applica(c) {
 }
 const arrot = (n) => Math.round(n * 10) / 10;
 
+function schedaCosto() {
+  const c = costoRicetta(R, db);
+  if (!c.totale) return '';
+  return `<p><strong>Costo:</strong> ${euro(c.totale)} la ricetta${c.perPorzione != null ? ` · ${euro(c.perPorzione)} a porzione` : ''}${c.mancanti.length ? ` <span class="nota">(senza: ${esc(c.mancanti.join(', '))})</span>` : ''}</p>`;
+}
+
 function schedaCottura() {
   const k = consigliCottura(R, db);
   const c = R.cottura || {};
@@ -371,6 +417,7 @@ function mostraScheda() {
       return `<li><span>${esc(ing.nome)}${uova}</span><strong>${num(r.qta, 1)} ${r.unita || 'g'}</strong></li>`;
     }).join('') || '<li>Nessun ingrediente</li>'}</ul>
     <p><strong>Peso totale:</strong> ${num(a.totale)} g${porz ? ` · circa ${num(a.totale / porz)} g a porzione` : ''}</p>
+    ${schedaCosto()}
     ${schedaCottura()}
     <p><strong>Allergeni:</strong> ${esc(a.allergeni.join(', ') || 'nessuno tra i 14 principali')}</p>
     ${R.note ? `<h3>Note</h3><p class="note-stampa">${esc(R.note)}</p>` : ''}
@@ -389,6 +436,7 @@ function stampa() {
     <p><strong>Totale:</strong> ${num(a.totale)} g</p>
     <h2>Bilanciamento: ${STATI[a.statoGenerale].txt}</h2>
     <ul>${[...a.semaforo, ...a.avvisiStile].map((v) => `<li>${STATI[v.stato].ico} <strong>${esc(v.nome || v.titolo)}</strong>: ${esc(v.testo)} ${v.correzione?.testo ? esc(v.correzione.testo) : ''}</li>`).join('')}</ul>
+    ${schedaCosto()}
     ${schedaCottura()}
     <p><strong>Zuccheri:</strong> ${esc(a.etichettaZuccheri)}</p>
     <p><strong>Allergeni:</strong> ${esc(a.allergeni.join(', ') || 'nessuno tra i 14 principali')}</p>
@@ -647,6 +695,8 @@ function schedaIngrediente(id) {
     out.densita ||= 1;
     out.allergeni = [...e.target.querySelectorAll('input[name=all]:checked')].map((x) => x.value);
     if (out.acqua + out.zuccheri + out.grassi + out.proteine > 100.5) { avviso('Acqua + zuccheri + grassi + proteine superano 100 g'); return; }
+    S.salvaPrezzo(out.id, out.prezzo || 0);
+    delete out.prezzo;
     S.salvaIngredienteUtente(out);
     avviso('Ingrediente salvato');
     vai('#/ingredienti');

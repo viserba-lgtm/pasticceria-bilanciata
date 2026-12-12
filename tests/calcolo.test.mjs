@@ -1,7 +1,7 @@
 // Prove dei calcoli: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analizza, scala, sostituzione, alternative, areaTeglia, consigliCottura } from '../js/calcolo.js';
+import { analizza, scala, sostituzione, alternative, areaTeglia, consigliCottura, costoRicetta } from '../js/calcolo.js';
 import { INGREDIENTI_BASE } from '../js/ingredienti.js';
 import { REGOLE_BASE } from '../js/regole.js';
 import { MODELLI } from '../js/modelli.js';
@@ -164,4 +164,15 @@ test('COTTURA: forno per le torte, fornello per le creme, nota sul malto', () =>
   assert.ok(m.note.some((n) => /Malto/.test(n)));
   const c = consigliCottura(modello('m-cremamacro'), db);
   assert.ok(c.fornello && /kuzu/.test(c.testo));
+});
+
+test('FOOD COST: costo per ricetta e per porzione, ml convertiti in grammi', () => {
+  const r = modello('m-ciambellone'); // 10 porzioni
+  const prezzati = { ...db, farina00: { ...db.farina00, prezzo: 1.2 }, zucchero: { ...db.zucchero, prezzo: 1.5 }, latte: { ...db.latte, prezzo: 1.6 } };
+  const c = costoRicetta(r, prezzati);
+  // farina 0,300 x 1,2 = 0,36; zucchero 0,200 x 1,5 = 0,30; latte 120 ml x 1,03 = 0,1236 kg x 1,6 = 0,198
+  vicino(c.totale, 0.858, 0.001);
+  vicino(c.perPorzione, 0.0858, 0.0001);
+  assert.ok(c.mancanti.includes('Uovo intero (senza guscio)'));
+  assert.ok(!c.mancanti.includes('Farina 00'));
 });

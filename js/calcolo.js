@@ -358,3 +358,23 @@ export function consigliCottura(ricetta, db) {
   note.push('Teglia più larga e dolce più basso: meno tempo. Stampo più alto o stretto: più tempo.');
   return { fornello: false, temp: c.temp, tempo: c.tempo, prova: c.prova, note };
 }
+
+// ---------------- FOOD COST ----------------
+// Costo di ogni riga dal prezzo in euro al kg dell'ingrediente (anche i pezzi fuori impasto contano).
+export function costoRicetta(ricetta, db) {
+  const righe = [];
+  const mancanti = [];
+  let totale = 0;
+  (ricetta.righe || []).forEach((r, indice) => {
+    const ing = db[r.ing];
+    if (!ing) return;
+    const g = grammi(r, ing);
+    const prezzo = Number(ing.prezzo) || 0;
+    const costo = (g / 1000) * prezzo;
+    if (g > 0 && !prezzo) mancanti.push(ing.nome);
+    totale += costo;
+    righe.push({ indice, ing: ing.id, grammi: g, prezzo, costo });
+  });
+  const porzioni = Number(ricetta.porzioni) || 0;
+  return { righe, totale, perPorzione: porzioni ? totale / porzioni : null, mancanti: [...new Set(mancanti)] };
+}

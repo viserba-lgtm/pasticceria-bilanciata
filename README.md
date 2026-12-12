@@ -21,7 +21,7 @@ Funziona su telefono e computer, anche senza internet, e si può installare come
 - **Ridimensiona** per peso totale, porzioni o teglia (tonda, quadrata, rettangolare). Puoi applicare il risultato alla ricetta o crearne una copia.
 
 ## Prossime versioni
-- Temperatura e tempo di cottura, food cost.
+- Fatto: temperatura e tempi di cottura; food cost per ricetta e per porzione (prezzi in euro al kg, salvati per tutte le ricette).
 - Verifica di tutti i valori degli ingredienti con CREA e USDA.
 
 ## Per chi sviluppa
