@@ -1,0 +1,123 @@
+// Ingredienti di base. Valori per 100 g di prodotto.
+// Ogni voce ha la sua fonte; "indicativo: true" = valore approssimato o molto variabile
+// (controllare l'etichetta della propria confezione). Tutto è modificabile dall'app.
+//
+// Campi:
+//  cat: farina | dolcificante | grasso | liquido | uovo | lievitante | sale | addensante | altro
+//  acqua, zuccheri, grassi, proteine: g per 100 g
+//  integrale: true per farine integrali o semintegrali
+//  raffinato: true se contiene zucchero raffinato
+//  aggiunto: true se i suoi zuccheri contano come "zuccheri aggiunti" (dolcificanti, cioccolato)
+//  macro: "no" = non previsto nel macrobiotico, "evitato" = di solito evitato, assente = ammesso
+//  potere: solo lievitanti, forza rispetto al lievito per dolci (1 = uguale)
+//  densita: g per ml (per inserire i liquidi in ml)
+//  allergeni: dai 14 dell'allegato II del Reg. UE 1169/2011
+//  prezzo: euro al kg (da inserire), 0 = non indicato
+
+export const FONTI = {
+  CREA: 'Tabelle di composizione degli alimenti CREA Alimenti e Nutrizione (ex INRAN)',
+  USDA: 'USDA FoodData Central (SR Legacy)',
+  ETICHETTA: 'Etichette di prodotti in commercio: valore indicativo, controlla la tua confezione',
+  NESSUNA: 'Nessuna fonte affidabile trovata: valore molto indicativo, inserisci quello della tua etichetta',
+  CONVENZIONE: 'Convenzione dell\'app (vedi FONTI.md)',
+};
+
+export const ALLERGENI = [
+  'glutine', 'crostacei', 'uova', 'pesce', 'arachidi', 'soia', 'latte',
+  'frutta a guscio', 'sedano', 'senape', 'sesamo', 'solfiti', 'lupini', 'molluschi',
+];
+
+const I = (id, nome, cat, v, extra = {}) => ({
+  id, nome, cat,
+  acqua: v[0], zuccheri: v[1], grassi: v[2], proteine: v[3],
+  allergeni: [], prezzo: 0, densita: 1, ...extra,
+});
+
+export const INGREDIENTI_BASE = [
+  // FARINE E AMIDI          [acqua, zuccheri, grassi, proteine]
+  I('farina00', 'Farina 00', 'farina', [14.2, 1.7, 0.7, 11.0], { allergeni: ['glutine'], fonte: 'CREA' }),
+  I('farina0', 'Farina 0', 'farina', [14.2, 1.7, 1.0, 11.5], { allergeni: ['glutine'], fonte: 'CREA', indicativo: true }),
+  I('farina1', 'Farina tipo 1 (semintegrale)', 'farina', [13.5, 1.7, 1.5, 12.0], { integrale: true, allergeni: ['glutine'], fonte: 'CREA', indicativo: true }),
+  I('farina2', 'Farina tipo 2 (semintegrale)', 'farina', [13.0, 1.7, 1.8, 12.0], { integrale: true, allergeni: ['glutine'], fonte: 'CREA', indicativo: true }),
+  I('farinaint', 'Farina integrale di grano tenero', 'farina', [13.0, 2.1, 1.9, 11.9], { integrale: true, allergeni: ['glutine'], fonte: 'CREA' }),
+  I('farro', 'Farina integrale di farro', 'farina', [11.0, 6.8, 2.4, 14.6], { integrale: true, allergeni: ['glutine'], fonte: 'USDA' }),
+  I('riso', 'Farina di riso integrale', 'farina', [12.0, 0.7, 2.8, 7.2], { integrale: true, fonte: 'USDA' }),
+  I('mais', 'Farina di mais fioretto', 'farina', [10.9, 0.6, 3.9, 6.9], { fonte: 'USDA', indicativo: true }),
+  I('saraceno', 'Farina di grano saraceno', 'farina', [11.2, 2.6, 3.1, 12.6], { integrale: true, fonte: 'USDA' }),
+  I('amidomais', 'Amido di mais (maizena)', 'farina', [8.3, 0, 0.1, 0.3], { amido: true, fonte: 'USDA' }),
+  I('fecola', 'Fecola di patate', 'farina', [17.0, 0, 0.1, 0.1], { amido: true, fonte: 'ETICHETTA', indicativo: true }),
+
+  // DOLCIFICANTI
+  I('zucchero', 'Zucchero semolato', 'dolcificante', [0, 100, 0, 0], { raffinato: true, aggiunto: true, macro: 'no', fonte: 'CREA' }),
+  I('zvelo', 'Zucchero a velo', 'dolcificante', [0, 97, 0, 0], { raffinato: true, aggiunto: true, macro: 'no', fonte: 'ETICHETTA', indicativo: true }),
+  I('zcanna', 'Zucchero di canna integrale (mascobado)', 'dolcificante', [2.5, 90, 0, 0.5], { aggiunto: true, macro: 'evitato', fonte: 'ETICHETTA', indicativo: true }),
+  I('miele', 'Miele', 'dolcificante', [17.1, 82.1, 0, 0.3], { aggiunto: true, macro: 'evitato', fonte: 'USDA' }),
+  I('acero', 'Sciroppo d\'acero', 'dolcificante', [32.4, 60.5, 0.1, 0], { aggiunto: true, fonte: 'USDA', densita: 1.32 }),
+  I('maltoriso', 'Malto di riso (tradizionale, con orzo)', 'dolcificante', [21, 46.4, 0.4, 1.5], { aggiunto: true, allergeni: ['glutine'], fonte: 'ETICHETTA', indicativo: true, nota: 'Molti malti di riso tradizionali contengono orzo maltato: controlla l\'etichetta per il glutine. Oltre agli zuccheri contiene circa 30 g di altri carboidrati (destrine).' }),
+  I('sciropporiso', 'Sciroppo di riso (senza orzo)', 'dolcificante', [22, 76.8, 0.2, 0.5], { aggiunto: true, fonte: 'ETICHETTA', indicativo: true }),
+  I('maltoorzo', 'Malto d\'orzo', 'dolcificante', [24, 50, 0, 1], { aggiunto: true, allergeni: ['glutine'], fonte: 'ETICHETTA', indicativo: true }),
+  I('datteri', 'Datteri secchi denocciolati', 'dolcificante', [20.5, 63.4, 0.4, 2.5], { aggiunto: true, fonte: 'USDA' }),
+  I('uvetta', 'Uvetta', 'dolcificante', [15.4, 59.2, 0.5, 3.1], { aggiunto: true, allergeni: ['solfiti'], fonte: 'USDA', nota: 'Alcune uvette sono trattate con solfiti: controlla l\'etichetta.' }),
+  I('succomela', 'Succo di mela (senza zuccheri aggiunti)', 'dolcificante', [88.2, 9.6, 0.1, 0.1], { aggiunto: true, fonte: 'USDA', densita: 1.04 }),
+  I('amasake', 'Amasake di riso', 'dolcificante', [75, 15, 1, 2], { aggiunto: true, fonte: 'NESSUNA', indicativo: true }),
+
+  // GRASSI
+  I('burro', 'Burro', 'grasso', [14.1, 0.1, 83.4, 0.8], { allergeni: ['latte'], macro: 'no', fonte: 'CREA' }),
+  I('olioevo', 'Olio extravergine di oliva', 'grasso', [0, 0, 100, 0], { densita: 0.91, fonte: 'CREA' }),
+  I('oliogirasole', 'Olio di semi di girasole', 'grasso', [0, 0, 100, 0], { densita: 0.92, fonte: 'CREA' }),
+  I('oliomais', 'Olio di semi di mais', 'grasso', [0, 0, 100, 0], { densita: 0.92, fonte: 'CREA' }),
+  I('tahini', 'Tahin (crema di sesamo)', 'grasso', [3.0, 0.5, 53.8, 17.0], { allergeni: ['sesamo'], fonte: 'USDA' }),
+
+  // LIQUIDI
+  I('acqua', 'Acqua', 'liquido', [100, 0, 0, 0], { fonte: 'CONVENZIONE' }),
+  I('latte', 'Latte intero', 'liquido', [87.5, 4.9, 3.6, 3.3], { allergeni: ['latte'], macro: 'no', densita: 1.03, fonte: 'CREA' }),
+  I('lattepS', 'Latte parzialmente scremato', 'liquido', [89.0, 5.0, 1.6, 3.4], { allergeni: ['latte'], macro: 'no', densita: 1.03, fonte: 'CREA' }),
+  I('soia', 'Bevanda di soia (senza zucchero)', 'liquido', [92.0, 0.5, 1.9, 3.3], { allergeni: ['soia'], densita: 1.03, fonte: 'ETICHETTA', indicativo: true }),
+  I('bevriso', 'Bevanda di riso', 'liquido', [89.0, 5.0, 1.0, 0.3], { densita: 1.03, fonte: 'ETICHETTA', indicativo: true }),
+  I('bevavena', 'Bevanda di avena', 'liquido', [89.0, 4.0, 1.5, 1.0], { allergeni: ['glutine'], densita: 1.03, fonte: 'ETICHETTA', indicativo: true }),
+  I('bevmandorla', 'Bevanda di mandorla', 'liquido', [96.0, 0.1, 1.1, 0.5], { allergeni: ['frutta a guscio'], densita: 1.02, fonte: 'ETICHETTA', indicativo: true }),
+  I('yogurt', 'Yogurt intero', 'liquido', [87.0, 4.3, 3.9, 3.8], { allergeni: ['latte'], macro: 'no', fonte: 'CREA', indicativo: true }),
+  I('panna', 'Panna fresca (35% grassi)', 'liquido', [58.0, 3.0, 35.0, 2.1], { allergeni: ['latte'], macro: 'no', densita: 1.0, fonte: 'ETICHETTA', indicativo: true }),
+
+  // UOVA (peso senza guscio)
+  I('uovo', 'Uovo intero (senza guscio)', 'uovo', [77.1, 0.4, 8.7, 12.4], { allergeni: ['uova'], macro: 'no', fonte: 'CREA', nota: 'Un uovo medio pesa circa 50 g senza guscio (indicativo).' }),
+  I('tuorlo', 'Tuorlo', 'uovo', [52.3, 0.6, 26.5, 15.9], { allergeni: ['uova'], macro: 'no', fonte: 'USDA', nota: 'Un tuorlo medio pesa circa 18-20 g (indicativo).' }),
+  I('albume', 'Albume', 'uovo', [87.6, 0.7, 0.2, 10.9], { allergeni: ['uova'], macro: 'no', fonte: 'USDA', nota: 'Un albume medio pesa circa 30-33 g (indicativo).' }),
+
+  // LIEVITANTI
+  I('lievito', 'Lievito per dolci', 'lievitante', [5, 0, 0, 0], { potere: 1, fonte: 'CONVENZIONE' }),
+  I('lievitocremor', 'Lievito per dolci al cremor tartaro', 'lievitante', [5, 0, 0, 0], { potere: 1, fonte: 'CONVENZIONE' }),
+  I('bicarbonato', 'Bicarbonato di sodio', 'lievitante', [0, 0, 0, 0], { potere: 3, fonte: 'CONVENZIONE', indicativo: true, nota: 'Agisce solo con un acido (cremor tartaro, limone, yogurt, succo di mela). Il "potere 3" è un\'approssimazione.' }),
+  I('cremor', 'Cremor tartaro', 'lievitante', [0, 0, 0, 0], { potere: 0, fonte: 'CONVENZIONE', nota: 'È l\'acido che attiva il bicarbonato: di solito circa 2 parti di cremor tartaro per 1 di bicarbonato.' }),
+
+  // SALE
+  I('sale', 'Sale fino', 'sale', [0, 0, 0, 0], { fonte: 'CONVENZIONE' }),
+  I('salemarino', 'Sale marino integrale', 'sale', [0, 0, 0, 0], { fonte: 'CONVENZIONE' }),
+
+  // ADDENSANTI
+  I('kuzu', 'Kuzu', 'addensante', [14, 0, 0.1, 0.2], { fonte: 'ETICHETTA', indicativo: true }),
+  I('agar', 'Agar-agar in polvere', 'addensante', [16.3, 0, 0, 0.5], { fonte: 'USDA', indicativo: true, nota: 'Molto più forte del kuzu: bastano pochi grammi per mezzo litro.' }),
+
+  // ALTRO
+  I('cacao', 'Cacao amaro in polvere', 'altro', [3.0, 1.8, 13.7, 19.6], { fonte: 'USDA' }),
+  I('cioccolato', 'Cioccolato fondente 70%', 'altro', [1.4, 24.2, 42.6, 7.8], { raffinato: true, aggiunto: true, macro: 'no', allergeni: ['latte', 'soia'], fonte: 'USDA', nota: 'Allergeni da verificare in etichetta (spesso tracce di latte, lecitina di soia).' }),
+  I('mandorle', 'Mandorle / farina di mandorle', 'altro', [4.4, 4.4, 49.9, 21.2], { allergeni: ['frutta a guscio'], fonte: 'USDA' }),
+  I('nocciole', 'Nocciole', 'altro', [5.3, 4.3, 60.8, 15.0], { allergeni: ['frutta a guscio'], fonte: 'USDA' }),
+  I('noci', 'Noci', 'altro', [4.1, 2.6, 65.2, 15.2], { allergeni: ['frutta a guscio'], fonte: 'USDA' }),
+  I('mele', 'Mele fresche (a pezzi)', 'altro', [85.6, 10.4, 0.2, 0.3], { pezzi: true, fonte: 'USDA' }),
+  I('ricotta', 'Ricotta vaccina', 'altro', [75.7, 3.5, 10.9, 8.8], { allergeni: ['latte'], macro: 'no', fonte: 'CREA', indicativo: true }),
+  I('limone', 'Scorza di limone grattugiata', 'altro', [81.6, 4.2, 0.3, 1.5], { fonte: 'USDA' }),
+  I('vaniglia', 'Vaniglia / aromi', 'altro', [0, 0, 0, 0], { fonte: 'CONVENZIONE' }),
+];
+
+export const CATEGORIE = {
+  farina: 'Farine e amidi',
+  dolcificante: 'Dolcificanti',
+  grasso: 'Grassi',
+  liquido: 'Liquidi',
+  uovo: 'Uova',
+  lievitante: 'Lievitanti',
+  sale: 'Sale',
+  addensante: 'Addensanti',
+  altro: 'Altro',
+};

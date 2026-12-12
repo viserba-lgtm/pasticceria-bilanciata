@@ -1,0 +1,118 @@
+// Stili, tipi di preparazione e intervalli di bilanciamento.
+// Gli intervalli sono percentuali sul peso della BASE:
+//  - sulla farina (farine + amidi) per impasti e torte;
+//  - sui liquidi per le creme.
+// Ogni intervallo è modificabile dall'app. Le fonti sono spiegate in FONTI.md.
+
+export const STILI = {
+  tradizionale: { nome: 'Tradizionale', descr: 'Pasticceria classica.' },
+  salutare: { nome: 'Salutare', descr: 'Meno zuccheri e grassi, farine integrali o poco raffinate.' },
+  macrobiotico: { nome: 'Macrobiotico', descr: 'Senza zucchero raffinato, uova, burro e latticini.' },
+};
+
+export const TIPI = {
+  torta: { nome: 'Torta / ciambella', base: 'farina' },
+  plumcake: { nome: 'Plumcake / quattro quarti', base: 'farina' },
+  panspagna: { nome: 'Pan di Spagna', base: 'farina' },
+  muffin: { nome: 'Muffin', base: 'farina' },
+  biscotti: { nome: 'Biscotti', base: 'farina' },
+  frolla: { nome: 'Frolla / crostata', base: 'farina' },
+  crema: { nome: 'Crema / farcitura', base: 'liquido' },
+};
+
+// Cosa misura ogni parametro (testi per il semaforo).
+export const PARAMETRI = {
+  zuccheri: { nome: 'Zuccheri aggiunti', spiega: 'zuccheri portati da zucchero, malto, miele, datteri, succhi e simili' },
+  grassi: { nome: 'Grassi', spiega: 'grasso contenuto in tutti gli ingredienti (il burro è circa 83% grasso, l\'olio 100%)' },
+  acqua: { nome: 'Liquidi (acqua totale)', spiega: 'acqua contenuta in latte, uova, burro, malto, succhi... (esclusa quella delle farine)' },
+  uova: { nome: 'Uova', spiega: 'peso delle uova senza guscio' },
+  lievito: { nome: 'Lievitanti', spiega: 'in grammi di lievito per dolci equivalenti' },
+  sale: { nome: 'Sale', spiega: 'peso del sale' },
+  integrali: { nome: 'Farine integrali', spiega: 'quota di farine integrali o semintegrali sul totale delle farine' },
+  addensanti: { nome: 'Addensanti', spiega: 'amido, farina, kuzu, agar (in amido equivalente)' },
+};
+
+// Intervalli [min, max] in percentuale sulla base.
+// "fonte" spiega da dove vengono; "indicativo" segnala quelli meno solidi.
+export const REGOLE_BASE = {
+  tradizionale: {
+    torta: {
+      zuccheri: [60, 100], grassi: [20, 60], acqua: [65, 110], uova: [40, 100], lievito: [2.5, 6], sale: [0.2, 1.5],
+      fonte: 'Regole per torte a impasto montato con grasso (Gisslen, Professional Baking): zucchero non oltre la farina; uova + liquidi circa pari alla farina. Convertite in acqua e grasso contenuti.',
+    },
+    plumcake: {
+      zuccheri: [80, 110], grassi: [60, 95], acqua: [70, 110], uova: [70, 110], lievito: [0, 3], sale: [0.3, 1.5],
+      fonte: 'Quattro quarti 1:1:1:1 (farina, burro, zucchero, uova), formula classica (Gisslen, pound cake), con margine.',
+    },
+    panspagna: {
+      zuccheri: [80, 120], grassi: [0, 30], acqua: [110, 200], uova: [150, 250], lievito: [0, 2], sale: [0, 1],
+      fonte: 'Pan di Spagna classico: uova circa il doppio della farina, zucchero circa pari alla farina (es. 300 g uova, 150 g zucchero, 150 g farina).',
+    },
+    muffin: {
+      zuccheri: [35, 75], grassi: [20, 55], acqua: [80, 130], uova: [15, 50], lievito: [3, 6.5], sale: [0.3, 1.5],
+      fonte: 'Muffin con metodo "muffin" (Gisslen): zucchero ~40%, grasso ~40%, uova ~40%, latte ~90%, lievito ~6% sulla farina, con margine.',
+    },
+    biscotti: {
+      zuccheri: [25, 80], grassi: [15, 60], acqua: [10, 45], uova: [0, 40], lievito: [0, 4], sale: [0.2, 1.5],
+      fonte: 'I biscotti sono molto diversi tra loro: intervallo ampio e indicativo, ricavato da formule classiche di biscotti secchi e frollini.',
+      indicativo: true,
+    },
+    frolla: {
+      zuccheri: [25, 60], grassi: [40, 65], acqua: [12, 35], uova: [10, 35], lievito: [0, 1.5], sale: [0.1, 1],
+      fonte: 'Pasta frolla classica 3:2:1 (farina, burro, zucchero) con uova circa 15-30% della farina.',
+    },
+    crema: {
+      zuccheri: [15, 35], uova: [10, 30], addensanti: [5, 12],
+      fonte: 'Crema pasticcera classica: per 1 litro di latte circa 200-300 g di zucchero, 150-250 g di tuorli, 70-100 g di amido.',
+    },
+  },
+  salutare: {
+    torta: { zuccheri: [35, 70], grassi: [15, 45], acqua: [65, 115], uova: [30, 100], lievito: [2.5, 6], sale: [0.2, 1.2], integrali: [50, 100] },
+    plumcake: { zuccheri: [50, 80], grassi: [40, 75], acqua: [70, 115], uova: [60, 110], lievito: [0, 4], sale: [0.2, 1.2], integrali: [50, 100] },
+    panspagna: { zuccheri: [55, 90], grassi: [0, 30], acqua: [110, 200], uova: [150, 250], lievito: [0, 2], sale: [0, 1], integrali: [30, 100] },
+    muffin: { zuccheri: [25, 50], grassi: [15, 40], acqua: [80, 135], uova: [15, 50], lievito: [3, 6.5], sale: [0.2, 1.2], integrali: [50, 100] },
+    biscotti: { zuccheri: [15, 55], grassi: [12, 45], acqua: [10, 45], uova: [0, 40], lievito: [0, 4], sale: [0.2, 1.2], integrali: [50, 100] },
+    frolla: { zuccheri: [15, 45], grassi: [30, 55], acqua: [12, 40], uova: [10, 35], lievito: [0, 1.5], sale: [0.1, 1], integrali: [50, 100] },
+    crema: { zuccheri: [8, 25], uova: [8, 30], addensanti: [5, 12] },
+  },
+  macrobiotico: {
+    torta: { zuccheri: [15, 45], grassi: [10, 35], acqua: [75, 120], lievito: [3, 6], sale: [0.3, 1.2], integrali: [50, 100] },
+    plumcake: { zuccheri: [15, 45], grassi: [15, 40], acqua: [70, 115], lievito: [3, 6], sale: [0.3, 1.2], integrali: [50, 100] },
+    panspagna: {
+      zuccheri: [15, 45], grassi: [10, 35], acqua: [75, 120], lievito: [3, 6], sale: [0.3, 1.2], integrali: [30, 100],
+      nota: 'Senza uova non si ottiene un vero pan di Spagna: l\'app usa le regole di una torta soffice.',
+    },
+    muffin: { zuccheri: [15, 45], grassi: [12, 35], acqua: [85, 130], lievito: [3.5, 6.5], sale: [0.3, 1.2], integrali: [50, 100] },
+    biscotti: { zuccheri: [10, 45], grassi: [15, 40], acqua: [10, 45], lievito: [0, 3], sale: [0.2, 1.2], integrali: [50, 100] },
+    frolla: { zuccheri: [15, 40], grassi: [18, 40], acqua: [15, 40], lievito: [0, 2], sale: [0.2, 1.2], integrali: [50, 100] },
+    crema: { zuccheri: [5, 20], addensanti: [4, 10] },
+  },
+};
+
+// Note comuni agli stili (mostrate nella pagina Fonti e nel semaforo).
+REGOLE_BASE.salutare._fonte = 'Intervalli dell\'app, indicativi: zuccheri circa un terzo in meno e grassi circa un quinto in meno rispetto al tradizionale; almeno metà delle farine integrali o semintegrali.';
+REGOLE_BASE.macrobiotico._fonte = 'Intervalli indicativi ricavati da ricette di dolci in stile macrobiotico e "macromediterraneo" (es. ricette ispirate a Franco Berrino). Le fonti con numeri precisi sono poche: modificali secondo la tua esperienza.';
+
+// Ingredienti proposti quando bisogna AGGIUNGERE qualcosa che manca nella ricetta.
+export const CORRETTORI = {
+  tradizionale: { zuccheri: 'zucchero', grassi: 'burro', acqua: 'latte', uova: 'uovo', lievito: 'lievito', sale: 'sale', addensanti: 'amidomais' },
+  salutare: { zuccheri: 'zcanna', grassi: 'olioevo', acqua: 'lattepS', uova: 'uovo', lievito: 'lievito', sale: 'sale', addensanti: 'amidomais' },
+  macrobiotico: { zuccheri: 'maltoriso', grassi: 'oliomais', acqua: 'soia', uova: null, lievito: 'lievitocremor', sale: 'salemarino', addensanti: 'kuzu' },
+};
+
+// Sostituzioni per lo stile macrobiotico: ingrediente non ammesso -> alternativa.
+// fattore = grammi di alternativa per 1 g di ingrediente tolto. Valori indicativi.
+export const SOSTITUZIONI_MACRO = {
+  burro: { con: 'oliomais', fattore: 0.83, perche: 'stessa quantità di grasso' },
+  latte: { con: 'soia', fattore: 1, perche: 'stessa quantità di liquido' },
+  lattepS: { con: 'soia', fattore: 1, perche: 'stessa quantità di liquido' },
+  yogurt: { con: 'soia', fattore: 1, perche: 'stessa quantità di liquido (oppure yogurt di soia)' },
+  panna: { con: 'soia', fattore: 0.65, perche: 'circa la stessa acqua; aggiungi un po\' di olio per il grasso' },
+  ricotta: { con: 'soia', fattore: 0.8, perche: 'circa la stessa acqua (oppure tofu frullato)' },
+  zucchero: { con: 'maltoriso', fattore: 1.25, perche: 'il malto addolcisce meno; poi riduci un po\' i liquidi' },
+  zvelo: { con: 'maltoriso', fattore: 1.25, perche: 'il malto addolcisce meno; poi riduci un po\' i liquidi' },
+  uovo: { con: 'soia', fattore: 0.85, perche: 'circa la stessa acqua; aumenta un po\' il lievito' },
+  tuorlo: { con: 'soia', fattore: 0.55, perche: 'circa la stessa acqua; per le creme usa kuzu o amido' },
+  albume: { con: 'soia', fattore: 0.95, perche: 'circa la stessa acqua' },
+  cioccolato: { con: 'cacao', fattore: 0.5, perche: 'cacao amaro addolcito con malto' },
+};
