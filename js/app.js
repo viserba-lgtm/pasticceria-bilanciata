@@ -1,5 +1,5 @@
 // Interfaccia dell'app: schermate, editor della ricetta, semaforo, archivio.
-import { analizza, alternative, sostituzione, scala, areaTeglia, consigliCottura, costoRicetta, mediaStelle } from './calcolo.js';
+import { analizza, alternative, sostituzione, scala, areaTeglia, consigliCottura, costoRicetta, mediaStelle, proponiDosi, BASE_PREDEFINITA } from './calcolo.js';
 import { CATEGORIE, FONTI, ALLERGENI, INGREDIENTI_BASE } from './ingredienti.js';
 import { STILI, TIPI, PARAMETRI, REGOLE_BASE } from './regole.js';
 import { MODELLI } from './modelli.js';
@@ -85,7 +85,7 @@ function nuova() {
     </label>
     <h2>Da dove parti?</h2>
     <div class="griglia-btn">
-      <button class="btn grande primario" id="daZero">Da zero</button>
+      <button class="btn grande primario" id="daZero">Scelgo gli ingredienti, l'app calcola le dosi</button>
       <button class="btn grande" id="daFile">Da un file salvato</button>
     </div>
     <input type="file" id="file" accept=".json,application/json" hidden>
@@ -101,6 +101,7 @@ function nuova() {
   mostraModelli();
   $('#sceltaStile').addEventListener('change', mostraModelli);
   $('#daZero').onclick = () => {
+    apriSceltaAllAvvio = true;
     const r = { id: S.nuovoId(), nome: '', stile: stile(), tipo: $('#tipo').value, porzioni: 8, righe: [], note: '', creato: new Date().toISOString() };
     S.salvaRicetta(r);
     vai('#/ricetta/' + r.id);
@@ -134,6 +135,7 @@ function leggiFile(file, dopo) {
 
 // ---------- Editor della ricetta
 let R = null; // ricetta aperta
+let apriSceltaAllAvvio = false;
 let salvaTimer;
 
 function editor(id) {
@@ -151,7 +153,11 @@ function editor(id) {
         </div>
         <h2>Ingredienti</h2>
         <div id="righe"></div>
-        <button class="btn" id="aggiungi">＋ Aggiungi ingrediente</button>
+        <div class="griglia-btn stretta">
+          <button class="btn primario" id="scegliIng">☑ Scegli gli ingredienti</button>
+          <button class="btn primario" id="proponi">🪄 Calcola le dosi</button>
+          <button class="btn" id="aggiungi">＋ Aggiungi un ingrediente</button>
+        </div>
         <div class="totali" id="totali"></div>
         <h2>Costo</h2>
         <div class="riquadro" id="costo"></div>
@@ -187,6 +193,8 @@ function editor(id) {
   $("#btnStampa").onclick = stampa;
   $('#btnScheda').onclick = mostraScheda;
   $('#btnScala').onclick = apriRidimensiona;
+  $('#scegliIng').onclick = apriSceltaIngredienti;
+  $('#proponi').onclick = apriProponi;
   $('#esporta').onclick = () => S.scaricaJSON(nomeFile(R.nome || 'ricetta') + '.json', { app: 'pasticceria-bilanciata', versione: 1, ricetta: R });
   $('#duplica').onclick = () => {
     const c = { ...structuredClone(R), id: S.nuovoId(), nome: (R.nome || 'Ricetta') + ' (copia)', creato: new Date().toISOString() };
@@ -201,6 +209,79 @@ function editor(id) {
   });
   disegnaProve();
   disegnaRighe();
+  if (apriSceltaAllAvvio) { apriSceltaAllAvvio = false; apriSceltaIngredienti(); }
+}
+
+// ---------- Scelta di più ingredienti e proposta delle dosi
+function apriSceltaIngredienti() {
+  const scelti = new Set(R.righe.map((r) => r.ing));
+  const gruppi = {};
+  for (const i of Object.values(db)) {
+    if (R.stile === 'macrobiotico' && i.macro === 'no') continue;
+    (gruppi[i.cat] ??= []).push(i);
+  }
+  apriDialogo(`
+    <h2>Scegli gli ingredienti</h2>
+    <p class="nota">${esc(STILI[R.stile].nome)} · ${esc(TIPI[R.tipo].nome)}. Spunta quelli che vuoi usare, senza pensare alle dosi: le calcola l'app.${R.stile === 'macrobiotico' ? ' Uova, burro, latticini e zucchero raffinato sono nascosti.' : ''}</p>
+    <label class="campo">Cerca<input id="cercaScelta" type="search" placeholder="Es. malto, farro"></label>
+    <div id="elencoScelta">${Object.entries(CATEGORIE).filter(([c]) => gruppi[c]).map(([c, nome]) => `
+      <fieldset class="gruppo-scelta"><legend>${nome}</legend>
+        ${gruppi[c].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((i) => `<label class="check" data-nome="${esc(i.nome.toLowerCase())}"><input type="checkbox" value="${i.id}" ${scelti.has(i.id) ? 'checked' : ''}> ${esc(i.nome)}</label>`).join('')}
+      </fieldset>`).join('')}</div>
+    <div class="azioni barra-fissa"><button class="btn" data-chiudi>Annulla</button><button class="btn primario" id="sceltaOk">Avanti: calcola le dosi</button></div>`,
+  (d) => {
+    $('#cercaScelta', d).oninput = (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      d.querySelectorAll('[data-nome]').forEach((el) => { el.hidden = q && !el.dataset.nome.includes(q); });
+      d.querySelectorAll('.gruppo-scelta').forEach((f) => { f.hidden = ![...f.querySelectorAll('[data-nome]')].some((x) => !x.hidden); });
+    };
+    $('#sceltaOk', d).onclick = () => {
+      const nuovi = [...d.querySelectorAll('#elencoScelta input:checked')].map((x) => x.value);
+      if (!nuovi.length) { avviso('Spunta almeno un ingrediente'); return; }
+      R.righe = R.righe.filter((r) => nuovi.includes(r.ing));
+      for (const id of nuovi) if (!R.righe.some((r) => r.ing === id)) R.righe.push({ ing: id, qta: '', unita: db[id].cat === 'liquido' ? 'ml' : 'g' });
+      S.salvaRicetta(R);
+      d.close();
+      disegnaRighe();
+      apriProponi();
+    };
+  });
+}
+
+function apriProponi() {
+  if (!R.righe.length) { apriSceltaIngredienti(); return; }
+  const crema = TIPI[R.tipo].base === 'liquido';
+  const attuale = analizza(R, db, regole).base;
+  const base0 = Math.round(attuale) || BASE_PREDEFINITA[R.tipo];
+  apriDialogo(`
+    <h2>Calcola le dosi</h2>
+    <p class="nota">L'app sceglie le quantità in modo che ogni voce del semaforo stia a metà del suo intervallo, per lo stile ${esc(STILI[R.stile].nome)}.</p>
+    <label class="campo">${crema ? 'Quanto liquido vuoi usare in tutto (g)?' : 'Quanta farina vuoi usare in tutto (g)?'}
+      <input id="pBase" type="number" inputmode="numeric" min="10" value="${base0}"></label>
+    <p class="nota">${crema ? 'Per esempio 500 g di latte per una crema per 6-8 persone.' : 'Per esempio 250-300 g per una torta da 22-24 cm.'} Dopo potrai anche ridimensionare per teglia o porzioni.</p>
+    <div id="pAnteprimaDosi"></div>
+    <div class="azioni"><button class="btn" data-chiudi>Annulla</button><button class="btn primario" id="pApplica">Usa queste dosi</button></div>`,
+  (d) => {
+    let proposta = null;
+    const calcola = () => {
+      proposta = proponiDosi(R, db, regole, Number($('#pBase', d).value) || base0);
+      const a = analizza({ ...R, righe: proposta.righe }, db, regole);
+      $('#pAnteprimaDosi', d).innerHTML = proposta.errore ? `<p class="riquadro">⚠ ${esc(proposta.note[0])}</p>` : `
+        <div class="banner ${a.statoGenerale}"><span class="ico">${STATI[a.statoGenerale].ico}</span><div><strong>${STATI[a.statoGenerale].txt}</strong><small>Totale circa ${num(a.totale)} g</small></div></div>
+        <ul class="scheda">${proposta.righe.map((r) => `<li><span>${esc(db[r.ing].nome)}${r.ing === 'uovo' ? ` <small>(${num(r.qta / 50)} uova)</small>` : ''}</span><strong>${num(r.qta, 1)} ${r.unita}</strong></li>`).join('')}</ul>
+        ${proposta.note.map((n) => `<p class="nota">ℹ ${esc(n)}</p>`).join('')}`;
+      $('#pApplica', d).disabled = !!proposta.errore;
+    };
+    $('#pBase', d).oninput = calcola;
+    calcola();
+    $('#pApplica', d).onclick = () => {
+      R.righe = proposta.righe;
+      S.salvaRicetta(R);
+      d.close();
+      disegnaRighe();
+      avviso('Dosi calcolate');
+    };
+  });
 }
 
 // ---------- Diario delle prove

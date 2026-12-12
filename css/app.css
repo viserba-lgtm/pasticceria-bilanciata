@@ -209,3 +209,7 @@ table.regole input { min-height: 44px; padding: 6px 8px; max-width: 110px; }
 .stella.on { color: #d99a00; }
 #votoTxt { margin-left: 8px; }
 .conferma { font-size: 1.1rem; font-weight: 600; }
+.griglia-btn.stretta { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin: 4px 0 12px; }
+.gruppo-scelta { border: none; padding: 0; margin: 10px 0; }
+.gruppo-scelta legend { font-weight: 700; margin-bottom: 4px; }
+.barra-fissa { position: sticky; bottom: -20px; background: var(--sfondo); padding: 10px 0; margin-bottom: -10px; }

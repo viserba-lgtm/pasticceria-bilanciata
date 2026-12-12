@@ -77,7 +77,7 @@ export function analizza(ricetta, db, regole) {
     indice: x.i,
     grammi: x.g,
     percTotale: totale ? (x.g / totale) * 100 : 0,
-    percBase: base && !x.fuori ? (x.g / base) * 100 : null,
+    percBase: x.fuori ? null : base ? (x.g / base) * 100 : 0,
   }));
 
   // 4. Semaforo
@@ -385,4 +385,124 @@ export function mediaStelle(ricetta) {
   const voti = (ricetta.prove || []).map((p) => Number(p.stelle)).filter((n) => n >= 1 && n <= 5);
   if (!voti.length) return { media: null, numero: 0 };
   return { media: Math.round((voti.reduce((a, b) => a + b, 0) / voti.length) * 10) / 10, numero: voti.length };
+}
+
+// ---------------- PROPOSTA AUTOMATICA DELLE DOSI ----------------
+// Dati stile, tipo e ingredienti scelti (senza quantità), calcola le dosi in modo che
+// ogni voce del semaforo stia a metà del suo intervallo. Gli ingredienti "altro"
+// (cacao, frutta secca, aromi...) ricevono una dose iniziale indicativa.
+export const BASE_PREDEFINITA = { torta: 300, plumcake: 250, panspagna: 150, muffin: 250, biscotti: 300, frolla: 300, crema: 500 };
+const DOSI_ALTRO = { cacao: 12, cioccolato: 30, mandorle: 25, nocciole: 25, noci: 25, mele: 100, limone: 1.5, vaniglia: 0.5, ricotta: 60 };
+
+const arrotDose = (g) => (g >= 100 ? Math.round(g / 5) * 5 : g >= 10 ? Math.round(g) : Math.round(g * 10) / 10);
+
+export function proponiDosi(ricetta, db, regole, baseG) {
+  const stile = ricetta.stile || 'tradizionale';
+  const tipo = TIPI[ricetta.tipo] ? ricetta.tipo : 'torta';
+  const tipoBase = TIPI[tipo].base;
+  const regola = regole?.[stile]?.[tipo] || {};
+  const B = Number(baseG) || BASE_PREDEFINITA[tipo];
+  const note = [];
+  const righe = (ricetta.righe || []).filter((r) => db[r.ing]).map((r) => ({ ...r }));
+  const voci = righe.map((r, i) => ({ i, r, ing: db[r.ing], fuori: r.fuori ?? !!db[r.ing].pezzi }));
+  const g = new Array(righe.length).fill(0);
+  const di = (cat) => voci.filter((v) => v.ing.cat === cat);
+  const mezzo = (p) => (Array.isArray(regola[p]) ? (regola[p][0] + Math.min(regola[p][1], 9999)) / 2 : null);
+
+  // 1. La base: farine (o liquidi per le creme)
+  if (tipoBase === 'farina') {
+    const farine = di('farina');
+    if (!farine.length) return { righe, note: ['Scegli almeno una farina: le dosi si calcolano partendo da lì.'], base: B, errore: true };
+    const amidi = farine.filter((v) => v.ing.amido), normali = farine.filter((v) => !v.ing.amido);
+    const quotaAmidi = amidi.length && normali.length ? (tipo === 'panspagna' ? 0.5 : 0.2) : (normali.length ? 0 : 1);
+    amidi.forEach((v) => { g[v.i] = (B * quotaAmidi) / amidi.length; });
+    const totNormali = B * (1 - quotaAmidi);
+    const integ = normali.filter((v) => v.ing.integrale), raff = normali.filter((v) => !v.ing.integrale);
+    const quotaInt = mezzo('integrali');
+    if (integ.length && raff.length && quotaInt != null) {
+      const totInt = Math.min(totNormali, (B * quotaInt) / 100);
+      integ.forEach((v) => { g[v.i] = totInt / integ.length; });
+      raff.forEach((v) => { g[v.i] = (totNormali - totInt) / raff.length; });
+    } else {
+      normali.forEach((v) => { g[v.i] = totNormali / normali.length; });
+    }
+  } else {
+    const liquidi = di('liquido');
+    if (!liquidi.length) return { righe, note: ['Scegli almeno un liquido (latte, bevanda vegetale, acqua): per le creme le dosi partono da lì.'], base: B, errore: true };
+    liquidi.forEach((v) => { g[v.i] = B / liquidi.length; });
+  }
+
+  // 2. Ingredienti "altro": dose iniziale indicativa in % sulla base
+  for (const v of di('altro')) g[v.i] = (B * (DOSI_ALTRO[v.ing.id] ?? 10)) / 100;
+  if (di('altro').some((v) => !['limone', 'vaniglia'].includes(v.ing.id))) note.push('Cacao, frutta secca, frutta e aromi hanno una dose iniziale indicativa: cambiala a piacere.');
+
+  // Riempie un parametro dividendo il "contenuto" mancante tra i candidati
+  const contributo = (p, esclusi) => voci.reduce((s, v) => (esclusi.has(v.i) || v.fuori ? s : s + g[v.i] * quotaPerGrammo(p, v.ing)), 0);
+  const riempi = (p, candidati, obiettivo) => {
+    const c = candidati.filter((v) => !v.fuori && quotaPerGrammo(p, v.ing) > 0);
+    if (!c.length) return false;
+    const resto = obiettivo - contributo(p, new Set(c.map((v) => v.i)));
+    c.forEach((v) => { g[v.i] = Math.max(0, resto / c.length / quotaPerGrammo(p, v.ing)); });
+    return resto > 0;
+  };
+
+  const dolci = di('dolcificante').filter((v) => !v.fuori);
+  const dolciSecchi = dolci.filter((v) => v.ing.acqua < 50);
+  const dolciLiquidi = dolci.filter((v) => v.ing.acqua >= 50);
+  const mancano = new Set();
+
+  // 3. Alcuni giri: uova, zuccheri, grassi, lievito, sale, addensanti e per ultimi i liquidi
+  for (let giro = 0; giro < 6; giro++) {
+    if (mezzo('uova') != null && di('uovo').length) {
+      riempi('uova', di('uovo'), (mezzo('uova') * B) / 100);
+      for (const v of di('uovo')) {
+        const pezzo = { uovo: 50, tuorlo: 20, albume: 30 }[v.ing.id];
+        if (pezzo && g[v.i] > 0) g[v.i] = Math.max(pezzo, Math.round(g[v.i] / pezzo) * pezzo);
+      }
+    }
+    if (mezzo('zuccheri') != null) {
+      const usa = dolciSecchi.length ? dolciSecchi : dolciLiquidi;
+      riempi('zuccheri', usa, (mezzo('zuccheri') * B) / 100);
+    }
+    if (mezzo('grassi') != null) riempi('grassi', di('grasso'), (mezzo('grassi') * B) / 100);
+    if (mezzo('lievito') != null) {
+      const lievitanti = di('lievitante');
+      const attivi = lievitanti.filter((v) => (v.ing.potere ?? 1) > 0);
+      if (attivi.length) {
+        const L = (mezzo('lievito') * B) / 100;
+        attivi.forEach((v) => { g[v.i] = L / attivi.length / (v.ing.potere ?? 1); });
+        const bic = attivi.filter((v) => v.ing.id === 'bicarbonato').reduce((s, v) => s + g[v.i], 0);
+        lievitanti.filter((v) => v.ing.id === 'cremor').forEach((v) => { g[v.i] = 2 * bic; });
+      }
+    }
+    if (mezzo('sale') != null) riempi('sale', di('sale'), (mezzo('sale') * B) / 100);
+    else di('sale').forEach((v) => { g[v.i] = B * 0.002; }); // un pizzico
+    if (mezzo('addensanti') != null && !riempi('addensanti', [...di('addensante'), ...(tipoBase === 'liquido' ? di('farina') : [])], (mezzo('addensanti') * B) / 100)) {
+      if (!di('addensante').length && !di('farina').length) mancano.add('un addensante (amido, kuzu, agar)');
+    }
+    if (mezzo('acqua') != null) {
+      const liquidi = [...di('liquido'), ...(dolciSecchi.length ? dolciLiquidi : [])];
+      if (!riempi('acqua', liquidi, (mezzo('acqua') * B) / 100) && liquidi.length && giro === 5) {
+        note.push('Gli altri ingredienti portano già abbastanza acqua: i liquidi restano a zero.');
+      }
+    }
+  }
+  // Che cosa manca davvero: voci che restano sotto il minimo
+  const NOMI = { zuccheri: 'un dolcificante', grassi: 'un grasso', acqua: 'un liquido', lievito: 'un lievitante', uova: 'le uova', addensanti: 'un addensante (amido, kuzu, agar)' };
+  for (const [p, nome] of Object.entries(NOMI)) {
+    if (Array.isArray(regola[p]) && regola[p][0] > 0 && (contributo(p, new Set()) / B) * 100 < regola[p][0] - 0.01) mancano.add(nome);
+  }
+  if (mancano.size) note.push(`Per bilanciare manca ${[...mancano].join(', ')}: il semaforo lo segnalerà.`);
+  if (di('lievitante').some((v) => v.ing.id === 'cremor') && !di('lievitante').some((v) => v.ing.id === 'bicarbonato')) {
+    note.push('Il cremor tartaro da solo non fa lievitare: va usato con il bicarbonato.');
+  }
+
+  // 4. Arrotondamento e unità (i liquidi in ml)
+  voci.forEach((v) => {
+    const grammiFinali = arrotDose(g[v.i]);
+    const ml = v.ing.cat === 'liquido' || (v.r.unita === 'ml' && v.ing.densita && v.ing.densita !== 1);
+    v.r.unita = ml ? 'ml' : 'g';
+    v.r.qta = ml ? arrotDose(grammiFinali / (v.ing.densita || 1)) : grammiFinali;
+  });
+  return { righe: voci.map((v) => v.r), note, base: B };
 }

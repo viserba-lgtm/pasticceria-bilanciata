@@ -1,7 +1,7 @@
 // Prove dei calcoli: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analizza, scala, sostituzione, alternative, areaTeglia, consigliCottura, costoRicetta, mediaStelle } from '../js/calcolo.js';
+import { analizza, scala, sostituzione, alternative, areaTeglia, consigliCottura, costoRicetta, mediaStelle, proponiDosi } from '../js/calcolo.js';
 import { INGREDIENTI_BASE } from '../js/ingredienti.js';
 import { REGOLE_BASE } from '../js/regole.js';
 import { MODELLI } from '../js/modelli.js';
@@ -180,4 +180,22 @@ test('FOOD COST: costo per ricetta e per porzione, ml convertiti in grammi', () 
 test('DIARIO: media delle stelle', () => {
   assert.deepEqual(mediaStelle({ prove: [] }), { media: null, numero: 0 });
   assert.deepEqual(mediaStelle({ prove: [{ stelle: 5 }, { stelle: 4 }, { stelle: 4 }] }), { media: 4.3, numero: 3 });
+});
+
+test('PROPOSTA DOSI: dai soli ingredienti dei modelli si ottiene sempre il semaforo verde', () => {
+  for (const m of MODELLI) {
+    const r = { ...m, righe: m.righe.map((x) => ({ ing: x.ing, qta: '', unita: 'g' })) };
+    const p = proponiDosi(r, db, REGOLE_BASE);
+    const a = analizza({ ...r, righe: p.righe }, db, REGOLE_BASE);
+    assert.equal(a.statoGenerale, 'verde', `${m.nome}: ${[...a.semaforo, ...a.avvisiStile].filter((x) => x.stato !== 'verde').map((x) => x.testo).join(' | ')}`);
+  }
+});
+
+test('PROPOSTA DOSI: uova intere arrotondate a 50 g e avviso se manca un liquido', () => {
+  const r = { stile: 'tradizionale', tipo: 'torta', righe: ['farina00', 'zucchero', 'uovo', 'lievito'].map((ing) => ({ ing, qta: '' })) };
+  const p = proponiDosi(r, db, REGOLE_BASE, 300);
+  assert.equal(p.righe.find((x) => x.ing === 'uovo').qta % 50, 0);
+  assert.ok(p.note.some((n) => /un liquido/.test(n) && /un grasso/.test(n)));
+  const senzaFarina = proponiDosi({ stile: 'tradizionale', tipo: 'torta', righe: [{ ing: 'zucchero' }] }, db, REGOLE_BASE);
+  assert.ok(senzaFarina.errore);
 });
