@@ -14,10 +14,15 @@ Funziona su telefono e computer, anche senza internet, e si può installare come
 - Archivio delle ricette con note, ricerca, stampa, esportazione e importazione.
 - Copia di sicurezza di tutti i dati in un file.
 
+## Seconda versione
+- Pagina **Ingredienti**: modifichi valori, allergeni, prezzo e fonte, oppure aggiungi ingredienti tuoi. Per quelli di base c'è "Ripristina valori originali".
+- Pagina **Regole e fonti**: cambi minimo e massimo di ogni voce, per stile e per tipo di dolce.
+- **Sostituisci** su ogni ingrediente. Mantiene uguali zuccheri (dolcificanti), grasso (grassi) o acqua (liquidi e uova) e ricalcola i liquidi. Mostra il semaforo che avrai dopo la sostituzione.
+- **Ridimensiona** per peso totale, porzioni o teglia (tonda, quadrata, rettangolare). Puoi applicare il risultato alla ricetta o crearne una copia.
+
 ## Prossime versioni
-- Modifica di ingredienti e intervalli dall'app.
-- Sostituzioni guidate, ridimensionamento per peso, porzioni o teglia.
 - Temperatura e tempo di cottura, food cost.
+- Verifica di tutti i valori degli ingredienti con CREA e USDA.
 
 ## Per chi sviluppa
 App statica senza installazioni: HTML, CSS e JavaScript.

@@ -23,6 +23,7 @@
   }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--sfondo); color: var(--testo);
@@ -156,3 +157,24 @@ table.regole td { border-bottom: 1px solid var(--bordo); padding: 6px 4px; }
   #stampa th, #stampa td { border: 1px solid #999; padding: 4px 6px; text-align: left; }
   .note-stampa { white-space: pre-wrap; }
 }
+
+/* Seconda parte: dialoghi, ingredienti, regole */
+.riga .sost { grid-column: 1 / -1; justify-self: start; }
+dialog#dialogo {
+  border: none; border-radius: 18px; padding: 0; width: min(640px, calc(100% - 24px)); max-height: calc(100% - 24px);
+  background: var(--sfondo); color: var(--testo); box-shadow: 0 10px 40px rgba(0,0,0,.35);
+}
+dialog#dialogo::backdrop { background: rgba(0,0,0,.45); }
+.dlg { padding: 18px 18px 20px; }
+.dlg h2 { margin-top: 0; }
+.dlg .azioni { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.scelte.tre { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 520px) { .scelte.tre { grid-template-columns: 1fr; } }
+.anteprima { margin: 6px 0; padding-left: 20px; }
+.check { display: flex; gap: 12px; align-items: center; min-height: 44px; font-weight: 400; }
+.check input { width: 26px; height: 26px; min-height: 26px; flex: none; }
+.allergeni { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 2px 12px; }
+.regola { border-top: 1px solid var(--bordo); padding-top: 6px; margin-top: 10px; }
+table.regole th { text-align: left; font-size: .9rem; color: var(--tenue); padding: 4px; }
+table.regole input { min-height: 44px; padding: 6px 8px; max-width: 110px; }
+.stato-txt.verde, .stato-txt.giallo, .stato-txt.rosso { color: var(--c); }

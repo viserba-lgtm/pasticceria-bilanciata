@@ -101,7 +101,7 @@ export function analizza(ricetta, db, regole) {
   }
 
   // 5. Regole proprie dello stile
-  const avvisiStile = controllaStile(stile, righe, db);
+  const avvisiStile = controllaStile(stile, righe, db, ricetta);
 
   // 6. Zuccheri: "senza zucchero raffinato" non vuol dire "senza zuccheri"
   const conRaffinato = righe.some((x) => x.ing.raffinato && x.g > 0);
@@ -219,7 +219,7 @@ function formatta(azione, g, ing, unita) {
 }
 
 // Controlli propri di ciascuno stile (non si applicano le regole classiche al macrobiotico).
-export function controllaStile(stile, righe, db) {
+export function controllaStile(stile, righe, db, ricetta) {
   const avvisi = [];
   for (const x of righe) {
     if (x.g <= 0) continue;
@@ -227,10 +227,9 @@ export function controllaStile(stile, righe, db) {
       if (x.ing.macro === 'no') {
         const s = SOSTITUZIONI_MACRO[x.ing.id];
         let correzione;
-        if (s && db[s.con]) {
-          const alt = db[s.con];
-          const q = Math.round(x.g * s.fattore);
-          correzione = { testo: `Sostituisci con circa ${q} g di ${alt.nome.toLowerCase()} (${s.perche}).`, sostituisci: { da: x.ing.id, con: alt.id, grammi: q } };
+        if (s && db[s.con] && ricetta) {
+          const sost = sostituzione(ricetta, x.i, s.con, db, stile);
+          correzione = { testo: sost.testo.join(' '), righe: sost.righe, sostituzione: { da: x.ing.id, con: s.con, grammi: sost.grammi } };
         }
         avvisi.push({
           stato: 'rosso', nome: x.ing.nome,
@@ -248,7 +247,97 @@ export function controllaStile(stile, righe, db) {
   return avvisi;
 }
 
+// ---------------- SOSTITUZIONI ----------------
+// Criterio: si mantiene uguale il componente che conta per quella categoria
+// (zuccheri per i dolcificanti, grasso per i grassi, acqua per liquidi e uova, peso per il resto).
+// Poi si ricalcolano i liquidi: la differenza d'acqua viene compensata sul liquido principale.
+const CRITERIO = { dolcificante: 'zuccheri', grasso: 'grassi', liquido: 'acqua', uovo: 'acqua' };
+const CRITERIO_TESTO = { zuccheri: 'stessa quantità di zuccheri', grassi: 'stessa quantità di grasso', acqua: 'stessa quantità di acqua', peso: 'stesso peso' };
+
+const qtaTonda = (n) => (n < 10 ? tondo(n, 1) : Math.round(n));
+const puoMl = (ing) => ing && (ing.cat === 'liquido' || (ing.densita && ing.densita !== 1));
+
+export function alternative(idIng, stile, db) {
+  const a = db[idIng];
+  if (!a) return [];
+  let cats = [a.cat];
+  if (a.cat === 'uovo' && stile === 'macrobiotico') cats = ['liquido'];
+  const mappa = stile === 'macrobiotico' ? SOSTITUZIONI_MACRO[idIng]?.con : null;
+  const voto = (i) => (i.id === mappa ? -10 : 0)
+    + (stile === 'macrobiotico' && i.macro === 'evitato' ? 5 : 0)
+    + (stile !== 'tradizionale' && i.raffinato ? 5 : 0)
+    + (stile !== 'tradizionale' && i.integrale ? -1 : 0);
+  return Object.values(db)
+    .filter((i) => i.id !== idIng && (cats.includes(i.cat) || i.id === mappa))
+    .filter((i) => !(stile === 'macrobiotico' && i.macro === 'no'))
+    .sort((x, y) => voto(x) - voto(y) || x.nome.localeCompare(y.nome, 'it'));
+}
+
+export function sostituzione(ricetta, indice, idNuovo, db, stile = ricetta.stile) {
+  const righe = ricetta.righe.map((r) => ({ ...r }));
+  const r = righe[indice];
+  const A = db[r?.ing], B = db[idNuovo];
+  if (!A || !B) return { righe, testo: ['Sostituzione non possibile.'], grammi: 0 };
+  const gA = grammi(r, A);
+  let criterio = CRITERIO[A.cat] || 'peso';
+  const comp = (i) => (criterio === 'peso' ? 1 : (i[criterio] || 0) / 100);
+  if (criterio !== 'peso' && (!comp(A) || !comp(B))) criterio = 'peso';
+  const mappa = SOSTITUZIONI_MACRO[A.id];
+  let gB = mappa?.con === B.id && mappa.fattore ? gA * mappa.fattore : gA * comp(A) / comp(B);
+  gB = qtaTonda(gB);
+
+  const unitaB = r.unita === 'ml' && puoMl(B) ? 'ml' : 'g';
+  Object.assign(r, { ing: B.id, qta: unitaB === 'ml' ? qtaTonda(gB / (B.densita || 1)) : gB, unita: unitaB });
+  delete r.fuori;
+  const testo = [`Sostituisci ${qtaTonda(gA)} g di ${A.nome.toLowerCase()} con ${unitaB === 'ml' ? r.qta + ' ml' : gB + ' g'} di ${B.nome.toLowerCase()} (${mappa?.con === B.id && mappa.fattore ? mappa.perche : CRITERIO_TESTO[criterio]}).`];
+
+  // Ricalcolo dei liquidi
+  const fuori = ricetta.righe[indice].fuori ?? !!A.pezzi;
+  const acquaConta = (i) => (i.cat === 'farina' ? 0 : (i.acqua || 0) / 100);
+  const deltaAcqua = fuori ? 0 : gB * acquaConta(B) - gA * acquaConta(A);
+  if (Math.abs(deltaAcqua) >= 2) {
+    const liquidi = righe
+      .map((x, i) => ({ x, i, ing: db[x.ing] }))
+      .filter(({ x, i, ing }) => i !== indice && ing?.cat === 'liquido' && !(x.fuori ?? ing.pezzi) && ing.acqua > 0)
+      .sort((p, q) => grammi(q.x, q.ing) - grammi(p.x, p.ing));
+    let L = liquidi[0];
+    if (!L && deltaAcqua < 0) {
+      const id = CORRETTORI[stile]?.acqua;
+      if (id && db[id]) { righe.push({ ing: id, qta: 0, unita: 'g' }); L = { x: righe[righe.length - 1], ing: db[id] }; }
+    }
+    if (L) {
+      const gL = Math.abs(deltaAcqua) / (L.ing.acqua / 100);
+      const attuale = grammi(L.x, L.ing);
+      let nuovo = deltaAcqua > 0 ? attuale - gL : attuale + gL;
+      let nonBasta = false;
+      if (nuovo < 0) { nuovo = 0; nonBasta = true; }
+      const inMl = L.x.unita === 'ml';
+      L.x.qta = qtaTonda(inMl ? nuovo / (L.ing.densita || 1) : nuovo);
+      const diff = qtaTonda(inMl ? gL / (L.ing.densita || 1) : gL);
+      testo.push(deltaAcqua > 0
+        ? `Il nuovo ingrediente porta circa ${qtaTonda(deltaAcqua)} g di acqua in più: togli circa ${diff} ${inMl ? 'ml' : 'g'} di ${L.ing.nome.toLowerCase()}.`
+        : `Il nuovo ingrediente porta circa ${qtaTonda(-deltaAcqua)} g di acqua in meno: aggiungi circa ${diff} ${inMl ? 'ml' : 'g'} di ${L.ing.nome.toLowerCase()}.`);
+      if (nonBasta) testo.push('Il liquido non basta a compensare: aggiungi un po\' di farina e controlla il semaforo.');
+    } else if (deltaAcqua > 0) {
+      testo.push(`Il nuovo ingrediente porta circa ${qtaTonda(deltaAcqua)} g di acqua in più e non c'è un liquido da ridurre: controlla il semaforo, potrebbe servire un po' di farina.`);
+    }
+  }
+  if (A.cat === 'uovo' && B.cat !== 'uovo') testo.push('Senza uova il dolce ha meno struttura: controlla i lievitanti nel semaforo.');
+  if (A.cat === 'dolcificante' && criterio === 'zuccheri' && B.acqua > A.acqua + 10) testo.push('I dolcificanti liquidi rendono l\'impasto più umido: il ricalcolo dei liquidi ne tiene conto.');
+  if (A.cat === 'farina' && B.integrale && !A.integrale) testo.push('Le farine integrali assorbono più liquidi: se l\'impasto è troppo sodo aggiungi un po\' di liquido.');
+  return { righe, testo, grammi: gB, criterio };
+}
+
+// ---------------- RIDIMENSIONAMENTO ----------------
+export function areaTeglia(t) {
+  if (!t) return 0;
+  const n = (v) => Number(v) || 0;
+  if (t.forma === 'tonda') return Math.PI * (n(t.d) / 2) ** 2;
+  if (t.forma === 'quadrata') return n(t.l) ** 2;
+  return n(t.l) * n(t.p);
+}
+
 // Ridimensiona una ricetta moltiplicando tutte le quantità (usato anche dai test).
 export function scala(ricetta, fattore) {
-  return { ...ricetta, righe: ricetta.righe.map((r) => ({ ...r, qta: tondo((Number(r.qta) || 0) * fattore, 1) })) };
+  return { ...ricetta, righe: ricetta.righe.map((r) => ({ ...r, qta: qtaTonda((Number(r.qta) || 0) * fattore) })) };
 }

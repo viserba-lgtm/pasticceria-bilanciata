@@ -100,19 +100,20 @@ export const CORRETTORI = {
   macrobiotico: { zuccheri: 'maltoriso', grassi: 'oliomais', acqua: 'soia', uova: null, lievito: 'lievitocremor', sale: 'salemarino', addensanti: 'kuzu' },
 };
 
-// Sostituzioni per lo stile macrobiotico: ingrediente non ammesso -> alternativa.
-// fattore = grammi di alternativa per 1 g di ingrediente tolto. Valori indicativi.
+// Sostituzioni proposte per lo stile macrobiotico: ingrediente non ammesso -> alternativa.
+// La quantità si calcola mantenendo uguale zuccheri, grasso o acqua (vedi calcolo.js).
+// "fattore" (grammi di alternativa per 1 g tolto) serve solo dove non c'è un criterio chiaro: valori indicativi.
 export const SOSTITUZIONI_MACRO = {
-  burro: { con: 'oliomais', fattore: 0.83, perche: 'stessa quantità di grasso' },
-  latte: { con: 'soia', fattore: 1, perche: 'stessa quantità di liquido' },
-  lattepS: { con: 'soia', fattore: 1, perche: 'stessa quantità di liquido' },
-  yogurt: { con: 'soia', fattore: 1, perche: 'stessa quantità di liquido (oppure yogurt di soia)' },
-  panna: { con: 'soia', fattore: 0.65, perche: 'circa la stessa acqua; aggiungi un po\' di olio per il grasso' },
-  ricotta: { con: 'soia', fattore: 0.8, perche: 'circa la stessa acqua (oppure tofu frullato)' },
-  zucchero: { con: 'maltoriso', fattore: 1.25, perche: 'il malto addolcisce meno; poi riduci un po\' i liquidi' },
-  zvelo: { con: 'maltoriso', fattore: 1.25, perche: 'il malto addolcisce meno; poi riduci un po\' i liquidi' },
-  uovo: { con: 'soia', fattore: 0.85, perche: 'circa la stessa acqua; aumenta un po\' il lievito' },
-  tuorlo: { con: 'soia', fattore: 0.55, perche: 'circa la stessa acqua; per le creme usa kuzu o amido' },
-  albume: { con: 'soia', fattore: 0.95, perche: 'circa la stessa acqua' },
-  cioccolato: { con: 'cacao', fattore: 0.5, perche: 'cacao amaro addolcito con malto' },
+  burro: { con: 'oliomais' },
+  latte: { con: 'soia' },
+  lattepS: { con: 'soia' },
+  yogurt: { con: 'soia' },
+  panna: { con: 'soia' },
+  ricotta: { con: 'soia', fattore: 0.8, perche: 'circa la stessa acqua; in alternativa tofu frullato' },
+  zucchero: { con: 'maltoriso' },
+  zvelo: { con: 'maltoriso' },
+  uovo: { con: 'soia' },
+  tuorlo: { con: 'soia' },
+  albume: { con: 'soia' },
+  cioccolato: { con: 'cacao', fattore: 0.5, perche: 'cacao amaro, da addolcire con malto' },
 };

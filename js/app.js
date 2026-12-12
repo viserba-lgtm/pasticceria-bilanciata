@@ -1,7 +1,7 @@
 // Interfaccia dell'app: schermate, editor della ricetta, semaforo, archivio.
-import { analizza } from './calcolo.js';
-import { CATEGORIE, FONTI } from './ingredienti.js';
-import { STILI, TIPI, PARAMETRI } from './regole.js';
+import { analizza, alternative, sostituzione, scala, areaTeglia } from './calcolo.js';
+import { CATEGORIE, FONTI, ALLERGENI, INGREDIENTI_BASE } from './ingredienti.js';
+import { STILI, TIPI, PARAMETRI, REGOLE_BASE } from './regole.js';
 import { MODELLI } from './modelli.js';
 import * as S from './store.js';
 
@@ -16,7 +16,7 @@ let regole = S.regole();
 
 // ---------- Navigazione
 const rotte = {
-  '': home, nuova, ricetta: editor, archivio, backup, fonti,
+  '': home, nuova, ricetta: editor, archivio, backup, fonti, ingredienti, ingrediente: schedaIngrediente,
 };
 function vai(hash) { location.hash = hash; }
 function instrada() {
@@ -49,6 +49,7 @@ function home() {
       <a class="btn grande primario" href="#/nuova">＋ Nuova ricetta</a>
       <a class="btn grande" href="#/archivio">📖 Le mie ricette</a>
       <a class="btn grande" href="#/backup">💾 Copia di sicurezza</a>
+      <a class="btn grande" href="#/ingredienti">🧂 Ingredienti</a>
       <a class="btn grande" href="#/fonti">📚 Regole e fonti</a>
     </div>
     ${ultime.length ? `<h2>Ultime ricette</h2><div class="lista">${ultime.map(cardRicetta).join('')}</div>` : ''}
@@ -151,6 +152,7 @@ function editor(id) {
       <div class="colonna">
         <div id="analisi"></div>
         <div class="azioni">
+          <button class="btn" id="btnScala">⤢ Ridimensiona</button>
           <button class="btn" id="btnStampa">🖨 Stampa</button>
           <button class="btn" id="esporta">⬇ Esporta</button>
           <button class="btn" id="duplica">⧉ Duplica</button>
@@ -171,6 +173,7 @@ function editor(id) {
     sel?.focus();
   };
   $("#btnStampa").onclick = stampa;
+  $('#btnScala').onclick = apriRidimensiona;
   $('#esporta').onclick = () => S.scaricaJSON(nomeFile(R.nome || 'ricetta') + '.json', { app: 'pasticceria-bilanciata', versione: 1, ricetta: R });
   $('#duplica').onclick = () => {
     const c = { ...structuredClone(R), id: S.nuovoId(), nome: (R.nome || 'Ricetta') + ' (copia)', creato: new Date().toISOString() };
@@ -218,6 +221,7 @@ function disegnaRighe() {
       </div>
       <div class="perc" data-perc="${i}"></div>
       <button class="x" aria-label="Togli ingrediente" title="Togli">✕</button>
+      ${ing ? `<button class="btn piccolo sost" type="button">⇄ Sostituisci</button>` : ''}
       ${ing && ['altro', 'dolcificante'].includes(ing.cat) ? `<label class="fuori"><input type="checkbox" ${fuori ? 'checked' : ''}> a pezzi, fuori dall'impasto (non conta nel bilanciamento)</label>` : ''}
       ${ing?.nota ? `<p class="nota-ing">ℹ ${esc(ing.nota)}</p>` : ''}
       ${ing?.indicativo ? `<p class="nota-ing">* valori indicativi: ${esc(FONTI[ing.fonte] || '')}</p>` : ''}
@@ -241,6 +245,8 @@ function disegnaRighe() {
     const f = $('.fuori input', el);
     if (f) f.onchange = (e) => { r.fuori = e.target.checked; salva(); };
     $('.x', el).onclick = () => { R.righe.splice(i, 1); salva(); disegnaRighe(); };
+    const sb = $('.sost', el);
+    if (sb) sb.onclick = () => apriSostituzione(i);
   });
   aggiornaAnalisi();
 }
@@ -277,7 +283,7 @@ function aggiornaAnalisi() {
           <p>${esc(v.testo)}</p>
           ${v.param && PARAMETRI[v.param] ? `<small class="spiega">Conta: ${esc(PARAMETRI[v.param].spiega)}.</small>` : ''}
           ${v.correzione?.testo ? `<p class="correzione">👉 ${esc(v.correzione.testo)}</p>` : ''}
-          ${v.correzione?.ing || v.correzione?.sostituisci ? `<button class="btn piccolo applica" data-k="${k}">Applica la correzione</button>` : ''}
+          ${v.correzione?.ing || v.correzione?.righe ? `<button class="btn piccolo applica" data-k="${k}">Applica la correzione</button>` : ''}
         </div>
       </li>`).join('')}</ul>
     <div class="riquadro"><strong>Zuccheri:</strong> ${esc(a.etichettaZuccheri)}</div>
@@ -294,14 +300,8 @@ function aggiornaAnalisi() {
 }
 
 function applica(c) {
-  if (c.sostituisci) {
-    const r = R.righe.find((x) => x.ing === c.sostituisci.da);
-    const gia = R.righe.find((x) => x.ing === c.sostituisci.con && !x.fuori);
-    if (gia && gia !== r) {
-      const ing = db[gia.ing];
-      gia.qta = arrot((Number(gia.qta) || 0) + (gia.unita === 'ml' ? c.sostituisci.grammi / (ing.densita || 1) : c.sostituisci.grammi));
-      R.righe.splice(R.righe.indexOf(r), 1);
-    } else if (r) Object.assign(r, { ing: c.sostituisci.con, qta: c.sostituisci.grammi, unita: 'g' });
+  if (c.righe) {
+    R.righe = c.righe;
   } else {
     let r = R.righe.find((x) => x.ing === c.ing && !(x.fuori ?? db[x.ing]?.pezzi) && (x.unita || 'g') === c.unita);
     if (!r && c.azione === 'aggiungi') { r = { ing: c.ing, qta: 0, unita: c.unita }; R.righe.push(r); }
@@ -371,24 +371,282 @@ function backup() {
   $('#file').onchange = (e) => leggiFile(e.target.files[0], backup);
 }
 
-// ---------- Regole e fonti
+// ---------- Finestra di dialogo
+function apriDialogo(html, prepara) {
+  const d = $('#dialogo');
+  d.innerHTML = `<div class="dlg">${html}</div>`;
+  prepara?.(d);
+  d.querySelectorAll('[data-chiudi]').forEach((b) => { b.onclick = () => d.close(); });
+  d.onclick = (e) => { if (e.target === d) d.close(); };
+  if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  return d;
+}
+
+// ---------- Sostituzioni
+function apriSostituzione(i) {
+  const r = R.righe[i];
+  const ing = db[r.ing];
+  const alt = alternative(r.ing, R.stile, db);
+  apriDialogo(`
+    <h2>Sostituisci ${esc(ing.nome.toLowerCase())}</h2>
+    <p class="nota">Quantità attuale: ${num(r.qta, 1)} ${r.unita || 'g'}. L'app mantiene uguale ${ing.cat === 'dolcificante' ? 'la quantità di zuccheri' : ing.cat === 'grasso' ? 'la quantità di grasso' : ['liquido', 'uovo'].includes(ing.cat) ? 'la quantità di acqua' : 'il peso'} e ricalcola i liquidi.</p>
+    <label class="campo">Con che cosa?
+      <select id="altSel"><option value="">— scegli —</option>${alt.map((a) => `<option value="${a.id}">${esc(a.nome)}${a.indicativo ? ' *' : ''}</option>`).join('')}</select>
+    </label>
+    <div id="altAnteprima"></div>
+    <div class="azioni"><button class="btn" data-chiudi>Annulla</button><button class="btn primario" id="altOk" disabled>Applica</button></div>`,
+  (d) => {
+    let sost = null;
+    $('#altSel', d).onchange = (e) => {
+      if (!e.target.value) { sost = null; $('#altAnteprima', d).innerHTML = ''; $('#altOk', d).disabled = true; return; }
+      sost = sostituzione(R, i, e.target.value, db, R.stile);
+      const dopo = analizza({ ...R, righe: sost.righe }, db, regole).statoGenerale;
+      $('#altAnteprima', d).innerHTML = `<div class="riquadro">${sost.testo.map((t) => `<p>${esc(t)}</p>`).join('')}
+        <p><strong>Semaforo dopo la sostituzione:</strong> <span class="stato-txt ${dopo}">${STATI[dopo].ico} ${STATI[dopo].txt}</span></p></div>`;
+      $('#altOk', d).disabled = false;
+    };
+    $('#altOk', d).onclick = () => {
+      if (!sost) return;
+      R.righe = sost.righe;
+      S.salvaRicetta(R);
+      d.close();
+      disegnaRighe();
+      avviso('Sostituzione fatta');
+    };
+  });
+}
+
+// ---------- Ridimensionamento
+const FORME = { tonda: 'Tonda', quadrata: 'Quadrata', rettangolare: 'Rettangolare' };
+function campiTeglia(pref, t = {}) {
+  return `<div class="riga-campi">
+    <label class="campo">Forma<select id="${pref}forma">${Object.entries(FORME).map(([k, v]) => `<option value="${k}" ${k === (t.forma || 'tonda') ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label class="campo piccolo ${pref}d">Diametro (cm)<input id="${pref}d" type="number" inputmode="decimal" value="${esc(t.d ?? '')}"></label>
+    <label class="campo piccolo ${pref}l">Lato (cm)<input id="${pref}l" type="number" inputmode="decimal" value="${esc(t.l ?? '')}"></label>
+    <label class="campo piccolo ${pref}p">Altro lato (cm)<input id="${pref}p" type="number" inputmode="decimal" value="${esc(t.p ?? '')}"></label>
+  </div>`;
+}
+function leggiTeglia(d, pref) {
+  return { forma: $(`#${pref}forma`, d).value, d: Number($(`#${pref}d`, d).value) || null, l: Number($(`#${pref}l`, d).value) || null, p: Number($(`#${pref}p`, d).value) || null };
+}
+
+function apriRidimensiona() {
+  const a = analizza(R, db, regole);
+  const t = R.teglia || {};
+  apriDialogo(`
+    <h2>Ridimensiona la ricetta</h2>
+    <p class="nota">Peso attuale: <strong>${num(a.totale)} g</strong>${R.porzioni ? ` · ${R.porzioni} porzioni` : ''}. Le proporzioni non cambiano.</p>
+    <div class="scelte tre">
+      <label class="scelta"><input type="radio" name="modo" value="peso" checked><span><strong>Per peso</strong></span></label>
+      <label class="scelta"><input type="radio" name="modo" value="porzioni"><span><strong>Per porzioni</strong></span></label>
+      <label class="scelta"><input type="radio" name="modo" value="teglia"><span><strong>Per teglia</strong></span></label>
+    </div>
+    <div data-modo="peso"><label class="campo">Nuovo peso totale (g)<input id="nPeso" type="number" inputmode="decimal" value="${Math.round(a.totale) || ''}"></label></div>
+    <div data-modo="porzioni" hidden>
+      <div class="riga-campi">
+        <label class="campo">Porzioni attuali<input id="pAtt" type="number" inputmode="numeric" value="${esc(R.porzioni ?? '')}"></label>
+        <label class="campo">Porzioni che vuoi<input id="pNuove" type="number" inputmode="numeric" value=""></label>
+      </div>
+    </div>
+    <div data-modo="teglia" hidden>
+      <h3>Teglia della ricetta</h3>${campiTeglia('tA', t)}
+      <h3>Teglia che vuoi usare</h3>${campiTeglia('tB', { forma: t.forma })}
+      <p class="nota">Calcolo sulla superficie della teglia, con la stessa altezza del dolce.</p>
+    </div>
+    <div id="scalaAnteprima" class="riquadro"></div>
+    <div class="azioni">
+      <button class="btn" data-chiudi>Annulla</button>
+      <button class="btn" id="scalaCopia" disabled>Crea una copia</button>
+      <button class="btn primario" id="scalaOk" disabled>Applica a questa ricetta</button>
+    </div>`,
+  (d) => {
+    const modo = () => $('input[name=modo]:checked', d).value;
+    const aggiornaForme = () => {
+      for (const pref of ['tA', 'tB']) {
+        const f = $(`#${pref}forma`, d).value;
+        d.querySelector(`.${pref}d`).hidden = f !== 'tonda';
+        d.querySelector(`.${pref}l`).hidden = f === 'tonda';
+        d.querySelector(`.${pref}p`).hidden = f !== 'rettangolare';
+      }
+    };
+    let fattore = null;
+    const calcola = () => {
+      d.querySelectorAll('[data-modo]').forEach((el) => { el.hidden = el.dataset.modo !== modo(); });
+      aggiornaForme();
+      fattore = null;
+      if (modo() === 'peso') { const n = Number($('#nPeso', d).value); if (n > 0 && a.totale) fattore = n / a.totale; }
+      if (modo() === 'porzioni') { const p0 = Number($('#pAtt', d).value), p1 = Number($('#pNuove', d).value); if (p0 > 0 && p1 > 0) fattore = p1 / p0; }
+      if (modo() === 'teglia') { const s0 = areaTeglia(leggiTeglia(d, 'tA')), s1 = areaTeglia(leggiTeglia(d, 'tB')); if (s0 > 0 && s1 > 0) fattore = s1 / s0; }
+      const ok = fattore && isFinite(fattore) && Math.abs(fattore - 1) > 0.001;
+      $('#scalaOk', d).disabled = !ok;
+      $('#scalaCopia', d).disabled = !ok;
+      if (!ok) { $('#scalaAnteprima', d).innerHTML = '<p class="nota">Inserisci i dati per vedere il risultato.</p>'; return; }
+      const nuova = scala(R, fattore);
+      const uova = nuova.righe.filter((r) => r.ing === 'uovo').reduce((s, r) => s + (Number(r.qta) || 0), 0);
+      $('#scalaAnteprima', d).innerHTML = `<p><strong>Moltiplico tutto per ${num(fattore, 2)}</strong>: nuovo totale circa ${num(a.totale * fattore)} g.</p>
+        <ul class="anteprima">${nuova.righe.filter((r) => db[r.ing]).map((r) => `<li>${esc(db[r.ing].nome)}: <strong>${num(r.qta, 1)} ${r.unita || 'g'}</strong></li>`).join('')}</ul>
+        ${uova ? `<p class="nota">Uova intere: ${num(uova)} g, cioè circa ${num(uova / 50, 1)} uova medie (circa 50 g l'una senza guscio).</p>` : ''}`;
+    };
+    d.addEventListener('input', calcola);
+    d.addEventListener('change', calcola);
+    calcola();
+    const nuovaRicetta = () => {
+      const n = scala(R, fattore);
+      if (modo() === 'porzioni') n.porzioni = Number($('#pNuove', d).value);
+      else if (R.porzioni) n.porzioni = Math.max(1, Math.round(R.porzioni * fattore));
+      if (modo() === 'teglia') n.teglia = leggiTeglia(d, 'tB');
+      return n;
+    };
+    $('#scalaOk', d).onclick = () => { Object.assign(R, nuovaRicetta()); S.salvaRicetta(R); d.close(); editor(R.id); avviso('Ricetta ridimensionata'); };
+    $('#scalaCopia', d).onclick = () => {
+      const n = { ...nuovaRicetta(), id: S.nuovoId(), nome: `${R.nome || 'Ricetta'} (×${num(fattore, 2)})`, creato: new Date().toISOString() };
+      S.salvaRicetta(n); d.close(); vai('#/ricetta/' + n.id); avviso('Copia ridimensionata creata');
+    };
+  });
+}
+
+// ---------- Ingredienti
+function ingredienti() {
+  const base = new Set(INGREDIENTI_BASE.map((i) => i.id));
+  const utente = S.ingredientiUtente();
+  app.innerHTML = `
+    <h1>Ingredienti</h1>
+    <p>Valori per 100 g. Tocca un ingrediente per vedere la fonte e modificarlo.</p>
+    <label class="campo">Cerca<input id="cercaIng" type="search" placeholder="Es. malto, farina, burro"></label>
+    <a class="btn primario" href="#/ingrediente/nuovo">＋ Nuovo ingrediente</a>
+    <div id="listaIng"></div>`;
+  const disegna = () => {
+    const q = $('#cercaIng').value.trim().toLowerCase();
+    const gruppi = {};
+    for (const i of Object.values(db)) if (!q || i.nome.toLowerCase().includes(q)) (gruppi[i.cat] ??= []).push(i);
+    $('#listaIng').innerHTML = Object.entries(CATEGORIE).filter(([c]) => gruppi[c]).map(([c, nome]) => `
+      <h2>${nome}</h2><div class="lista">${gruppi[c].sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map((i) => `
+        <a class="card" href="#/ingrediente/${encodeURIComponent(i.id)}"><span class="card-testo"><strong>${esc(i.nome)}${i.indicativo ? ' *' : ''}</strong>
+        <small>acqua ${num(i.acqua, 1)} · zuccheri ${num(i.zuccheri, 1)} · grassi ${num(i.grassi, 1)}${!base.has(i.id) ? ' · <b>tuo</b>' : utente[i.id] ? ' · <b>modificato</b>' : ''}</small></span><span>›</span></a>`).join('')}</div>`).join('') || '<p class="vuoto">Nessun ingrediente trovato.</p>';
+  };
+  $('#cercaIng').oninput = disegna;
+  disegna();
+}
+
+function schedaIngrediente(id) {
+  const nuovo = id === 'nuovo';
+  const originale = INGREDIENTI_BASE.find((i) => i.id === id);
+  const ing = nuovo ? { id: 'u' + S.nuovoId(), nome: '', cat: 'altro', acqua: 0, zuccheri: 0, grassi: 0, proteine: 0, allergeni: [], densita: 1, prezzo: 0, fonte: '' } : db[id];
+  if (!ing) { app.innerHTML = '<p>Ingrediente non trovato.</p><a class="btn" href="#/ingredienti">Torna agli ingredienti</a>'; return; }
+  const modificato = !!S.ingredientiUtente()[id];
+  const campoNum = (k, etichetta, step = 'any') => `<label class="campo piccolo">${etichetta}<input data-k="${k}" type="number" inputmode="decimal" step="${step}" min="0" value="${esc(ing[k] ?? '')}"></label>`;
+  const casella = (k, etichetta) => `<label class="check"><input type="checkbox" data-k="${k}" ${ing[k] ? 'checked' : ''}> ${etichetta}</label>`;
+  app.innerHTML = `
+    <a href="#/ingredienti">‹ Ingredienti</a>
+    <h1>${nuovo ? 'Nuovo ingrediente' : esc(ing.nome)}</h1>
+    ${originale ? `<p class="nota">Fonte: ${esc(FONTI[originale.fonte] || originale.fonte || '–')}${originale.indicativo ? ' — valori indicativi' : ''}.${modificato ? ' <strong>Hai modificato questo ingrediente.</strong>' : ''}</p>` : ''}
+    ${ing.nota ? `<p class="nota">ℹ ${esc(ing.nota)}</p>` : ''}
+    <form id="formIng">
+      <label class="campo">Nome<input data-k="nome" required value="${esc(ing.nome)}"></label>
+      <label class="campo">Categoria<select data-k="cat">${Object.entries(CATEGORIE).map(([k, v]) => `<option value="${k}" ${k === ing.cat ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+      <h2>Composizione (g per 100 g)</h2>
+      <div class="riga-campi">${campoNum('acqua', 'Acqua')}${campoNum('zuccheri', 'Zuccheri')}${campoNum('grassi', 'Grassi')}${campoNum('proteine', 'Proteine')}</div>
+      <h2>Altre informazioni</h2>
+      <div class="riga-campi">${campoNum('densita', 'Densità (g per ml)')}${campoNum('potere', 'Forza lievitante (1 = lievito per dolci)')}${campoNum('prezzo', 'Prezzo (€ al kg)')}</div>
+      ${casella('integrale', 'Farina integrale o semintegrale')}
+      ${casella('aggiunto', 'I suoi zuccheri contano come zuccheri aggiunti (dolcificante)')}
+      ${casella('raffinato', 'Contiene zucchero raffinato')}
+      ${casella('pezzi', 'Di solito va a pezzi, fuori dall\'impasto')}
+      ${casella('indicativo', 'Valori indicativi')}
+      <label class="campo">Nel macrobiotico<select data-k="macro">
+        <option value="" ${!ing.macro ? 'selected' : ''}>Ammesso</option>
+        <option value="evitato" ${ing.macro === 'evitato' ? 'selected' : ''}>Di solito evitato</option>
+        <option value="no" ${ing.macro === 'no' ? 'selected' : ''}>Non previsto</option></select></label>
+      <h2>Allergeni</h2>
+      <div class="allergeni">${ALLERGENI.map((a) => `<label class="check"><input type="checkbox" name="all" value="${a}" ${(ing.allergeni || []).includes(a) ? 'checked' : ''}> ${a}</label>`).join('')}</div>
+      <label class="campo">Fonte dei valori<input data-k="fonte" value="${esc(FONTI[ing.fonte] ? ing.fonte : ing.fonte || '')}" placeholder="Es. etichetta della confezione"></label>
+      <label class="campo">Nota<textarea data-k="nota" rows="2">${esc(ing.nota || '')}</textarea></label>
+      <div class="azioni">
+        <button class="btn primario" type="submit">Salva</button>
+        ${originale && modificato ? '<button class="btn" type="button" id="ripristina">Ripristina valori originali</button>' : ''}
+        ${!originale && !nuovo ? '<button class="btn pericolo" type="button" id="eliminaIng">Elimina</button>' : ''}
+      </div>
+    </form>`;
+  $('#formIng').onsubmit = (e) => {
+    e.preventDefault();
+    const out = { ...ing };
+    e.target.querySelectorAll('[data-k]').forEach((el) => {
+      const k = el.dataset.k;
+      if (el.type === 'checkbox') out[k] = el.checked;
+      else if (el.type === 'number') out[k] = el.value === '' ? (k === 'potere' ? undefined : 0) : Number(el.value);
+      else out[k] = el.value.trim();
+    });
+    if (out.cat !== 'lievitante') delete out.potere;
+    if (!out.macro) delete out.macro;
+    if (!out.nota) delete out.nota;
+    out.densita ||= 1;
+    out.allergeni = [...e.target.querySelectorAll('input[name=all]:checked')].map((x) => x.value);
+    if (out.acqua + out.zuccheri + out.grassi + out.proteine > 100.5) { avviso('Acqua + zuccheri + grassi + proteine superano 100 g'); return; }
+    S.salvaIngredienteUtente(out);
+    avviso('Ingrediente salvato');
+    vai('#/ingredienti');
+  };
+  const rip = $('#ripristina');
+  if (rip) rip.onclick = () => { S.eliminaIngredienteUtente(id); avviso('Valori originali ripristinati'); instrada(); };
+  const el = $('#eliminaIng');
+  if (el) el.onclick = () => {
+    const usato = S.ricette().filter((r) => r.righe.some((x) => x.ing === id)).length;
+    if (confirm(usato ? `È usato in ${usato} ricette, che lo perderanno. Eliminare comunque?` : 'Eliminare questo ingrediente?')) {
+      S.eliminaIngredienteUtente(id); avviso('Ingrediente eliminato'); vai('#/ingredienti');
+    }
+  };
+}
+
+// ---------- Regole e fonti (modificabili)
+const PARAM_PER_BASE = { farina: ['zuccheri', 'grassi', 'acqua', 'uova', 'lievito', 'sale', 'integrali'], liquido: ['zuccheri', 'uova', 'addensanti'] };
 function fonti() {
-  const riga = (stile, tipo, r) => Object.entries(r).filter(([, v]) => Array.isArray(v))
-    .map(([p, [a, b]]) => `<tr><td>${esc(PARAMETRI[p].nome)}</td><td>${a}–${b}%</td></tr>`).join('');
+  const utente = S.regoleUtente();
   app.innerHTML = `
     <h1>Regole e fonti</h1>
-    <p>Le percentuali sono calcolate sul peso della farina (farine + amidi); per le creme sul peso dei liquidi. Ogni stile ha regole proprie: al macrobiotico non si applicano quelle classiche.</p>
+    <p>Le percentuali sono sul peso della farina (farine + amidi); per le creme sul peso dei liquidi. Ogni stile ha regole proprie: al macrobiotico non si applicano quelle classiche.</p>
+    <p class="nota">Puoi cambiare ogni intervallo. Lascia vuoti minimo e massimo per non controllare quella voce.</p>
     ${Object.entries(STILI).map(([k, s]) => `
       <details class="riquadro" ${k === 'tradizionale' ? 'open' : ''}><summary><strong>${s.nome}</strong></summary>
-        ${regole[k]._fonte ? `<p class="nota">${esc(regole[k]._fonte)}</p>` : ''}
-        ${Object.entries(TIPI).map(([t, ti]) => regole[k][t] ? `<h3>${ti.nome}</h3>
-          <table class="regole"><tbody>${riga(k, t, regole[k][t])}</tbody></table>
-          ${regole[k][t].fonte ? `<p class="fonte">Fonte: ${esc(regole[k][t].fonte)}</p>` : ''}
-          ${regole[k][t].nota ? `<p class="fonte">${esc(regole[k][t].nota)}</p>` : ''}` : '').join('')}
+        ${REGOLE_BASE[k]._fonte ? `<p class="nota">${esc(REGOLE_BASE[k]._fonte)}</p>` : ''}
+        ${Object.entries(TIPI).map(([t, ti]) => {
+          const r = regole[k][t] || {};
+          return `<form class="regola" data-stile="${k}" data-tipo="${t}">
+          <h3>${ti.nome}${utente[k]?.[t] ? ' <span class="tag">modificato</span>' : ''}</h3>
+          <table class="regole"><thead><tr><th>Voce</th><th>Min %</th><th>Max %</th></tr></thead><tbody>
+          ${PARAM_PER_BASE[ti.base].map((p) => `<tr><td>${esc(PARAMETRI[p].nome)}</td>
+            <td><input data-p="${p}" data-m="0" type="number" inputmode="decimal" step="any" min="0" value="${Array.isArray(r[p]) ? r[p][0] : ''}" aria-label="${esc(PARAMETRI[p].nome)} minimo"></td>
+            <td><input data-p="${p}" data-m="1" type="number" inputmode="decimal" step="any" min="0" value="${Array.isArray(r[p]) ? r[p][1] : ''}" aria-label="${esc(PARAMETRI[p].nome)} massimo"></td></tr>`).join('')}
+          </tbody></table>
+          ${REGOLE_BASE[k][t]?.fonte ? `<p class="fonte">Fonte: ${esc(REGOLE_BASE[k][t].fonte)}</p>` : ''}
+          ${REGOLE_BASE[k][t]?.nota ? `<p class="fonte">${esc(REGOLE_BASE[k][t].nota)}</p>` : ''}
+          <div class="azioni"><button class="btn piccolo primario" type="submit">Salva</button>
+          ${utente[k]?.[t] ? '<button class="btn piccolo" type="button" data-ripristina>Ripristina originali</button>' : ''}</div>
+        </form>`;
+        }).join('')}
       </details>`).join('')}
     <h2>Valori degli ingredienti</h2>
     <ul class="fonti">${Object.entries(FONTI).map(([k, v]) => `<li><strong>${k}</strong>: ${esc(v)}</li>`).join('')}</ul>
-    <p>Gli ingredienti segnati con * hanno valori indicativi. Nella prossima versione potrai modificare ingredienti e intervalli direttamente qui.</p>`;
+    <p>Gli ingredienti segnati con * hanno valori indicativi. Puoi modificarli nella pagina <a href="#/ingredienti">Ingredienti</a>.</p>`;
+  app.querySelectorAll('form.regola').forEach((f) => {
+    const { stile, tipo } = f.dataset;
+    f.onsubmit = (e) => {
+      e.preventDefault();
+      const valori = {};
+      for (const p of PARAM_PER_BASE[TIPI[tipo].base]) {
+        const [a, b] = [0, 1].map((m) => f.querySelector(`[data-p="${p}"][data-m="${m}"]`).value);
+        if (a === '' && b === '') { valori[p] = null; continue; }
+        const min = a === '' ? 0 : Number(a), max = b === '' ? Infinity : Number(b);
+        if (min > max) { avviso(`${PARAMETRI[p].nome}: il minimo supera il massimo`); return; }
+        valori[p] = [min, max === Infinity ? 9999 : max];
+      }
+      S.salvaRegola(stile, tipo, valori);
+      regole = S.regole();
+      avviso('Intervalli salvati');
+      fonti();
+    };
+    const rip = f.querySelector('[data-ripristina]');
+    if (rip) rip.onclick = () => { S.ripristinaRegola(stile, tipo); regole = S.regole(); avviso('Intervalli originali ripristinati'); fonti(); };
+  });
 }
 
 // ---------- Avvio

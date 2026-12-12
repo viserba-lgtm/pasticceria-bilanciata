@@ -1,7 +1,7 @@
 // Prove dei calcoli: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analizza, scala } from '../js/calcolo.js';
+import { analizza, scala, sostituzione, alternative, areaTeglia } from '../js/calcolo.js';
 import { INGREDIENTI_BASE } from '../js/ingredienti.js';
 import { REGOLE_BASE } from '../js/regole.js';
 import { MODELLI } from '../js/modelli.js';
@@ -92,8 +92,8 @@ test('MACROBIOTICO - burro, uova e zucchero vengono segnalati con sostituzione i
   const rossi = a.avvisiStile.filter((x) => x.stato === 'rosso');
   assert.equal(rossi.length, 3);
   const burro = rossi.find((x) => x.nome === 'Burro');
-  assert.equal(burro.correzione.sostituisci.con, 'oliomais');
-  assert.equal(burro.correzione.sostituisci.grammi, 83);
+  assert.equal(burro.correzione.sostituzione.con, 'oliomais');
+  assert.equal(burro.correzione.sostituzione.grammi, 83); // stesso grasso: 100 x 83,4%
 });
 
 test('CREMA - le percentuali si calcolano sul liquido', () => {
@@ -115,4 +115,43 @@ test('raddoppiare la ricetta non cambia le percentuali', () => {
   const a1 = analizza(r, db, REGOLE_BASE);
   const a2 = analizza(scala(r, 2), db, REGOLE_BASE);
   for (const s of a1.semaforo) vicino(param(a2, s.param).valore, s.valore, 0.11);
+});
+
+test('SOSTITUZIONE burro -> olio: stesso grasso e acqua del burro compensata', () => {
+  const r = modello('m-muffin'); // burro 100 g, latte 200 ml
+  const i = r.righe.findIndex((x) => x.ing === 'burro');
+  const s = sostituzione(r, i, 'oliomais', db, 'tradizionale');
+  assert.equal(s.righe[i].ing, 'oliomais');
+  assert.equal(s.righe[i].qta, 83);
+  // il burro portava 14,1 g di acqua, l'olio 0: aggiungo 14,1 / 0,875 = 16,1 g di latte = 15,6 ml -> 215,6 ml
+  const latte = s.righe.find((x) => x.ing === 'latte');
+  vicino(latte.qta, 216, 0.6);
+  // la quantità di grasso resta quasi uguale
+  const prima = analizza(r, db, REGOLE_BASE), dopo = analizza({ ...r, righe: s.righe }, db, REGOLE_BASE);
+  vicino(dopo.quantita.grassi, prima.quantita.grassi, 1);
+  vicino(dopo.quantita.acqua, prima.quantita.acqua, 1);
+});
+
+test('SOSTITUZIONE zucchero -> malto: stessi zuccheri e liquidi ridotti', () => {
+  const r = modello('m-ciambellone');
+  const s = sostituzione(r, 1, 'maltoriso', db, 'macrobiotico');
+  assert.equal(s.righe[1].qta, 431); // 200 / 0,464
+  const prima = analizza(r, db, REGOLE_BASE), dopo = analizza({ ...r, righe: s.righe }, db, REGOLE_BASE);
+  vicino(dopo.quantita.zuccheri, prima.quantita.zuccheri, 1);
+  vicino(dopo.quantita.acqua, prima.quantita.acqua, 1.5);
+});
+
+test('SOSTITUZIONE uova nel macrobiotico: si propongono liquidi ammessi', () => {
+  const alt = alternative('uovo', 'macrobiotico', db).map((a) => a.id);
+  assert.equal(alt[0], 'soia');
+  assert.ok(!alt.includes('latte') && !alt.includes('albume'));
+});
+
+test('RIDIMENSIONAMENTO per teglia: da 24 a 28 cm di diametro', () => {
+  const f = areaTeglia({ forma: 'tonda', d: 28 }) / areaTeglia({ forma: 'tonda', d: 24 });
+  vicino(f, 1.361, 0.001); // (28/24)^2
+  const r = scala(modello('m-ciambellone'), f);
+  assert.equal(r.righe[0].qta, 408); // 300 x 1,361
+  vicino(areaTeglia({ forma: 'rettangolare', l: 30, p: 20 }), 600, 0.001);
+  vicino(areaTeglia({ forma: 'quadrata', l: 20 }), 400, 0.001);
 });

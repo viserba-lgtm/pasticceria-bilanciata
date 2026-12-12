@@ -43,6 +43,11 @@ export function salvaIngredienteUtente(ing) {
   u[ing.id] = ing;
   scrivi(K.ingredienti, u);
 }
+export function eliminaIngredienteUtente(id) {
+  const u = ingredientiUtente();
+  delete u[id];
+  scrivi(K.ingredienti, u);
+}
 export function dbIngredienti() {
   const db = Object.fromEntries(INGREDIENTI_BASE.map((i) => [i.id, i]));
   for (const [id, ing] of Object.entries(ingredientiUtente())) db[id] = { ...db[id], ...ing };
@@ -52,6 +57,17 @@ export function dbIngredienti() {
 // ---- Regole (base + modifiche dell'utente)
 export function regoleUtente() { return leggi(K.regole, {}); }
 export function salvaRegoleUtente(r) { scrivi(K.regole, r); }
+export function salvaRegola(stile, tipo, valori) {
+  const u = regoleUtente();
+  u[stile] ??= {};
+  u[stile][tipo] = valori;
+  scrivi(K.regole, u);
+}
+export function ripristinaRegola(stile, tipo) {
+  const u = regoleUtente();
+  if (u[stile]) delete u[stile][tipo];
+  scrivi(K.regole, u);
+}
 export function regole() {
   const out = structuredClone(REGOLE_BASE);
   for (const [stile, tipi] of Object.entries(regoleUtente())) {
