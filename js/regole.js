@@ -20,6 +20,7 @@ export const TIPI = {
   frolla: { nome: 'Frolla / crostata', base: 'farina' },
   lievitati: { nome: 'Lievitati dolci (lievito di birra)', base: 'farina' },
   crepes: { nome: 'Crêpes (in padella)', base: 'farina' },
+  pancake: { nome: 'Pancake (in padella)', base: 'farina' },
   crema: { nome: 'Crema / farcitura', base: 'liquido' },
   cucchiaio: { nome: 'Dolci al cucchiaio', base: 'totale' },
 };
@@ -136,6 +137,10 @@ REGOLE_BASE.tradizionale.crepes = { acqua: [110, 270], uova: [0, 100], zuccheri:
 REGOLE_BASE.salutare.crepes = { acqua: [110, 220], uova: [0, 70], zuccheri: [0, 8], grassi: [0, 15], sale: [0.2, 1.2], integrali: [50, 100], indicativo: true };
 REGOLE_BASE.macrobiotico.crepes = { acqua: [150, 210], zuccheri: [0, 8], grassi: [0, 10], sale: [0.2, 1.2], integrali: [50, 100], fonte: `${FG}: "la più elastica" con 100 g di farina tipo 1 e 180 g di bevanda vegetale (liquidi circa 165%); senza glutine con 100 g di grano saraceno e 200 g di acqua (200%). Niente zucchero, niente grassi, niente lievito.` };
 REGOLE_BASE.vegetale.crepes = { acqua: [150, 210], zuccheri: [0, 10], grassi: [0, 10], sale: [0.2, 1.2], fonte: REGOLE_BASE.macrobiotico.crepes.fonte };
+REGOLE_BASE.tradizionale.pancake = { acqua: [130, 190], uova: [0, 60], zuccheri: [0, 15], grassi: [5, 30], lievito: [3, 8], sale: [0.3, 3.2], fonte: 'Ricetta classica americana (circa 190 g di farina, 300 ml di latte, 1 uovo, 40 g di burro, 1 cucchiaio di zucchero, 3-4 cucchiaini di lievito, sale): liquidi circa 160%, lievito circa 7%.', indicativo: true };
+REGOLE_BASE.salutare.pancake = { acqua: [140, 220], uova: [0, 50], zuccheri: [0, 8], grassi: [0, 20], lievito: [1, 6], sale: [0, 1.5], integrali: [50, 100], indicativo: true };
+REGOLE_BASE.macrobiotico.pancake = { acqua: [170, 240], zuccheri: [0, 5], grassi: [0, 25], lievito: [0.5, 4], sale: [0, 1.2], integrali: [50, 100], fonte: `${FG}, "Banana pancakes con noci e farina di farro integrale" (blog mipiacemifabene, 2020): 90 g di farina di farro integrale, mezza banana matura schiacciata, 3 noci, un pizzico di bicarbonato, vaniglia, circa 150 g di latte vegetale. Liquidi circa 209% (compresa l'acqua della banana), grassi circa 17% (dalle noci), niente zucchero: la dolcezza viene dalla banana.`, obiettivo: { acqua: 208, grassi: 17, lievito: 1.7, sale: 0, altro: { bananapurea: 67, noci: 17, banane: 67 } } };
+REGOLE_BASE.vegetale.pancake = { acqua: [170, 240], zuccheri: [0, 10], grassi: [0, 25], lievito: [0.5, 5], sale: [0, 1.2], fonte: REGOLE_BASE.macrobiotico.pancake.fonte };
 
 // Note comuni agli stili (mostrate nella pagina Fonti e nel semaforo).
 REGOLE_BASE.salutare._fonte = 'Intervalli dell\'app, indicativi: zuccheri circa un terzo in meno e grassi circa un quinto in meno rispetto al tradizionale; almeno metà delle farine integrali o semintegrali.';
@@ -192,6 +197,14 @@ export const COTTURA = {
       vegetale: 'Padella antiaderente da 22-24 cm ben calda e appena unta con olio: versa un mestolino di pastella, ruota per stenderla sottile, cuoci 1-2 minuti finché si stacca, gira e cuoci ancora 1 minuto.',
     },
   },
+  pancake: {
+    fornello: {
+      tradizionale: 'Padella antiaderente dal fondo spesso, a fuoco medio, appena unta: versa un mestolino di pastella senza stenderla, cuoci 2-3 minuti finché in superficie compaiono le bollicine, gira e cuoci ancora 1-2 minuti.',
+      salutare: 'Padella antiaderente dal fondo spesso, a fuoco medio, appena unta: versa la pastella a cucchiaiate, cuoci 2-3 minuti finché compaiono le bollicine, gira e cuoci ancora 1-2 minuti.',
+      macrobiotico: 'Padella antiaderente dal fondo spesso con un goccio d\'olio: quando la temperatura è stabile versa la pastella a cucchiaiate e cuoci i pancake da entrambi i lati (2-3 minuti per lato, fuoco medio-basso).',
+      vegetale: 'Padella antiaderente dal fondo spesso con un goccio d\'olio, fuoco medio-basso: versa la pastella a cucchiaiate, cuoci 2-3 minuti finché compaiono le bollicine, gira e cuoci ancora 1-2 minuti.',
+    },
+  },
   cucchiaio: {
     fornello: {
       tradizionale: 'Budino: porta a bollore il latte con amido e zucchero mescolando, cuoci 1-2 minuti. Panna cotta: scalda la panna senza bollire e sciogli la gelatina ammollata. Poi almeno 4 ore in frigorifero.',
@@ -215,6 +228,6 @@ export const COTTURA = {
 // - PORZIONE_G: grammi di dolce per una porzione (per muffin e biscotti: per un pezzo);
 // - RESA_TEGLIA: grammi di impasto per ogni cm² di teglia, ricavati dalle ricette modello
 //   (es. pan di Spagna classico 600 g in teglia da 24 cm = 1,3 g/cm²; quattro quarti 800 g in stampo 25x11 = 2,9 g/cm²).
-export const PORZIONE_G = { torta: 90, plumcake: 80, panspagna: 60, muffin: 85, biscotti: 20, frolla: 50, crema: 80, lievitati: 70, cucchiaio: 120, crepes: 50 };
+export const PORZIONE_G = { torta: 90, plumcake: 80, panspagna: 60, muffin: 85, biscotti: 20, frolla: 50, crema: 80, lievitati: 70, cucchiaio: 120, crepes: 50, pancake: 60 };
 export const RESA_TEGLIA = { torta: 1.8, plumcake: 2.9, panspagna: 1.3, frolla: 1.0 };
-export const NOME_PORZIONE = { muffin: ['muffin', 'muffin'], biscotti: ['biscotto', 'biscotti'], crepes: ['crêpe', 'crêpes'] };
+export const NOME_PORZIONE = { muffin: ['muffin', 'muffin'], biscotti: ['biscotto', 'biscotti'], crepes: ['crêpe', 'crêpes'], pancake: ['pancake', 'pancake'] };

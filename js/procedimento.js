@@ -92,6 +92,19 @@ export function generaProcedimento(ricetta, db) {
     return passi;
   }
 
+  if (tipo === 'pancake') {
+    const banana = altriDentro.filter((v) => v.ing.id === 'bananapurea');
+    const secca = altriDentro.filter((v) => !banana.includes(v));
+    if (banana.length) p(`Schiaccia ${elenco(banana)} con una forchetta.`);
+    p(`${banana.length ? 'Unisci' : 'In una ciotola mescola'} ${elenco([...farine, ...lievitanti, ...sale, ...polveri, ...dolciSecchi]) || 'la farina'}${uova.length ? ` e ${elenco(uova)} sbattute` : ''}.`);
+    p(`Aggiungi ${elenco([...liquidi, ...oli, ...burro, ...dolciUmidi, ...aromi]) || 'il liquido'} e mescola fino a una pastella quasi omogenea: pochi grumi vanno bene.`);
+    if (secca.length) p(`Incorpora ${elenco(secca)}${secca.some((v) => ['noci', 'nocciole', 'mandorle', 'pistacchi', 'anacardi'].includes(v.ing.id)) ? ', tritate grossolanamente' : ''}.`);
+    if (pezzi.length) p(`Tieni da parte ${elenco(pezzi)} per guarnire.`);
+    p(k.testo);
+    p('Servi caldi, a piacere con fettine di banana o frutta fresca e una spolverata di cannella.');
+    return passi;
+  }
+
   if (tipo === 'crema') {
     if (uova.length) {
       p(`Scalda ${elenco(liquidi)}${aromi.length ? ` con ${elenco(aromi)}` : ''} senza farlo bollire.`);

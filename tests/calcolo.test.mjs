@@ -286,3 +286,15 @@ test('BASE E FARCITURA: la crema della Crostathina completa non entra nel bilanc
   assert.equal(p.righe.filter((x) => x.parte === 'farcitura').length, 11);
   vicino(p.righe.find((x) => x.ing === 'mandorle').qta, 160, 5);
 });
+
+test('PANCAKE: i banana pancake di Federica Gif sono verdi e le dosi automatiche riproducono la ricetta', () => {
+  const m = MODELLI.find((x) => x.id === 'm-pancakebanana');
+  const a = analizza(m, db, REGOLE_BASE);
+  for (const s of a.semaforo) assert.equal(s.stato, 'verde', `${s.param}: ${s.testo}`);
+  const vuota = { ...m, righe: m.righe.map((x) => ({ ...x, qta: 0 })) };
+  const d = proponiDosi(vuota, db, REGOLE_BASE, 90);
+  const g = (id) => d.righe.find((x) => x.ing === id).qta;
+  assert.equal(g('soia'), 150);
+  assert.equal(g('bananapurea'), 60);
+  assert.equal(g('noci'), 15);
+});

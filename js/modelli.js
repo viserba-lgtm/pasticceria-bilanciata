@@ -128,6 +128,11 @@ export const MODELLI = [
     note: 'Ricetta completa della famiglia Berrino (gzrecipes.com, blog Timo e lenticchie). Il semaforo controlla la frolla; gli ingredienti segnati "farcitura" sono la crema di mele e le mele a fette.',
   },
   {
+    id: 'm-pancakebanana', base: true, nome: 'Banana pancake con noci e farro integrale (Federica Gif)', stile: 'macrobiotico', tipo: 'pancake', porzioni: 3,
+    righe: [R('farro', 90), R('bananapurea', 60), R('noci', 15), R('bicarbonato', 0.5), R('vaniglia', 0.3), R('soia', 150, 'ml'), R('banane', 60)],
+    note: 'Da Federica Gif (mipiacemifabene, "Banana pancakes con noci e farina di farro integrale"): 1 banana molto matura (metà nell\'impasto, metà a fettine per guarnire), 90 g di farina di farro integrale, 3 noci, un pizzico di bicarbonato e di vaniglia, circa 150 g di latte vegetale al naturale. Per 2-3 porzioni. Senza zucchero.',
+  },
+  {
     id: 'm-crepeselastiche', base: true, nome: 'Crêpes elastiche (Federica Gif)', stile: 'macrobiotico', tipo: 'crepes', porzioni: 5,
     righe: [R('farina1', 100), R('soia', 175, 'ml'), R('salemarino', 0.5)],
     note: 'Da Federica Gif ("Crêpes che passione"): 100 g di farina tipo 1, 180 g di bevanda vegetale, un pizzico di sale marino. Circa 5 crêpes.',
