@@ -12,6 +12,7 @@ Gli ingredienti segnati con `*` hanno valori **indicativi**.
   - malto d'orzo: 74 g di carboidrati, di cui 50 g di zuccheri.
   L'acqua è stimata per differenza.
 - **Amasake**: non ho trovato una fonte affidabile. Il valore è segnaposto: inserisci quello della tua etichetta.
+- **Lievito naturale fatto in casa**: [La Regina del Sapone, 6 alternative al lievito artificiale per dolci](https://www.lareginadelsapone.com/2013/11/6-alternative-al-lievito-artificiale.html): 100 g di cremor tartaro, 70 g di bicarbonato, 30 g di amido di mais; 25 g ogni 500 g di farina (la stessa dose usata dall'utente). Bicarbonato 35% della miscela → forza circa 1.
 - **Lievitanti**: il "potere" del bicarbonato (3 volte il lievito per dolci) e la forza dell'agar rispetto all'amido sono **convenzioni dell'app**, approssimate.
 
 ### Verifica del 12 dicembre 2026

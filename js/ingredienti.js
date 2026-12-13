@@ -24,6 +24,7 @@ export const FONTI = {
   ETICHETTA: 'Etichette di prodotti in commercio: valore indicativo, controlla la tua confezione',
   NESSUNA: 'Nessuna fonte affidabile trovata: valore molto indicativo, inserisci quello della tua etichetta',
   CONVENZIONE: 'Convenzione dell\'app (vedi FONTI.md)',
+  REGINASAPONE: 'La Regina del Sapone, "6 alternative al lievito artificiale per dolci" (lareginadelsapone.com, 2013)',
 };
 
 export const ALLERGENI = [
@@ -86,6 +87,7 @@ export const INGREDIENTI_BASE = [
   I('bevriso', 'Bevanda di riso', 'liquido', [89.0, 5.0, 1.0, 0.3], { densita: 1.03, fonte: 'ETICHETTA', indicativo: true }),
   I('bevavena', 'Bevanda di avena', 'liquido', [89.0, 4.0, 1.5, 1.0], { allergeni: ['glutine'], densita: 1.03, fonte: 'ETICHETTA', indicativo: true }),
   I('bevmandorla', 'Bevanda di mandorla', 'liquido', [96.0, 0.1, 1.1, 0.5], { allergeni: ['frutta a guscio'], densita: 1.02, fonte: 'ETICHETTA', indicativo: true }),
+  I('aceto', 'Aceto di mele', 'liquido', [93.8, 0.4, 0, 0], { densita: 1.01, fonte: 'USDA', nota: 'Acido per attivare il bicarbonato: circa 80 ml di aceto e 10 g di bicarbonato per 500 g di farina (La Regina del Sapone).' }),
   I('limonesucco', 'Succo di limone', 'liquido', [92.3, 2.5, 0.2, 0.4], { densita: 1.03, fonte: 'USDA' }),
   I('succoarancia', 'Succo d\'arancia', 'liquido', [88.3, 8.4, 0.2, 0.7], { densita: 1.04, fonte: 'USDA' }),
   I('zucca', 'Purea di zucca cotta', 'liquido', [93.7, 2.1, 0.1, 0.7], { fonte: 'USDA', nota: 'Nei muffin vegetali sostituisce parte del grasso e dei liquidi.' }),
@@ -103,8 +105,8 @@ export const INGREDIENTI_BASE = [
   I('birrasecco', 'Lievito di birra secco', 'lievitante', [5, 0, 0, 0], { potere: 0, birra: 1, fonte: 'CONVENZIONE', nota: 'Per i lievitati dolci. 1 g di secco equivale a circa 2-2,5 g di fresco.' }),
   I('birrafresco', 'Lievito di birra fresco', 'lievitante', [70, 0, 0, 0], { potere: 0, birra: 0.45, fonte: 'CONVENZIONE', indicativo: true, nota: 'In Cucina botanica 5 g di secco = 10 g di fresco e 8 g = 20 g: l\'app usa 1 g fresco = 0,45 g secco.' }),
   I('lievitocremor', 'Lievito per dolci al cremor tartaro', 'lievitante', [5, 0, 0, 0], { potere: 1, fonte: 'CONVENZIONE' }),
-  I('lievitocasa', 'Lievito naturale (cremor tartaro, bicarbonato e amido)', 'lievitante', [5, 0, 0, 0], { potere: 1, fonte: 'CONVENZIONE', indicativo: true, nota: 'Lievito preparato in casa con cremor tartaro, bicarbonato e amido di mais. Dose abituale: 25 g per 500 g di farina (5%). Forza considerata pari al lievito per dolci: se cambi la miscela, aggiorna la forza nella pagina Ingredienti.' }),
-  I('bicarbonato', 'Bicarbonato di sodio', 'lievitante', [0, 0, 0, 0], { potere: 3, fonte: 'CONVENZIONE', indicativo: true, nota: 'Agisce solo con un acido (cremor tartaro, limone, yogurt, succo di mela). Il "potere 3" è un\'approssimazione.' }),
+  I('lievitocasa', 'Lievito naturale (cremor tartaro, bicarbonato e amido)', 'lievitante', [5, 0, 0, 0], { potere: 1, fonte: 'REGINASAPONE', nota: 'Miscela: 100 g di cremor tartaro, 70 g di bicarbonato, 30 g di amido di mais. Dose: 25 g per 500 g di farina (5%). Il bicarbonato è il 35% della miscela: forza circa pari al lievito per dolci (35% x 3 = 1,05).' }),
+  I('bicarbonato', 'Bicarbonato di sodio', 'lievitante', [0, 0, 0, 0], { potere: 3, fonte: 'CONVENZIONE', indicativo: true, nota: 'Agisce solo con un acido (cremor tartaro, limone, aceto, yogurt, succo di mela): va mescolato alla farina prima dei liquidi. Il "potere 3" è un\'approssimazione. Senza cremor tartaro: circa 10 g ogni 500 g di farina con 80 ml di aceto di mele o uno yogurt (La Regina del Sapone).' }),
   I('cremor', 'Cremor tartaro', 'lievitante', [0, 0, 0, 0], { potere: 0, fonte: 'CONVENZIONE', nota: 'È l\'acido che attiva il bicarbonato: di solito circa 2 parti di cremor tartaro per 1 di bicarbonato.' }),
 
   // SALE
