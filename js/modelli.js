@@ -84,7 +84,7 @@ export const MODELLI = [
   {
     id: 'm-paradiso', nome: 'Torta Paradiso (Franco Berrino)', stile: 'macrobiotico', tipo: 'torta', porzioni: 8,
     righe: [R('farinaint', 90), R('avena', 30), R('farrofiocchi', 30), R('risosoffiato', 30), R('mandorle', 40), R('lino', 40), R('nocciole', 40), R('bevriso', 150, 'ml'), R('uvetta', 30), R('mele', 180), R('pere', 180), R('lievitocremor', 8), R('limone', 3), R('salemarino', 1)],
-    note: 'Dalla ricetta del dottor Franco Berrino pubblicata su panefocaccia.com: una mela e una pera (circa 180 g l\'una), uvetta ammollata, niente zucchero e niente olio.',
+    note: 'Dalla ricetta del dottor Franco Berrino pubblicata su panefocaccia.com: una mela e una pera (circa 180 g l\'una), uvetta ammollata, niente zucchero e niente olio. Non ancora provata: dopo averla fatta, segna com\'è venuta nel diario delle prove.',
   },
   {
     id: 'm-crostathina', nome: 'Frolla della Crostathina (Berrino) ★ collaudata', stile: 'macrobiotico', tipo: 'frolla', porzioni: 10,
