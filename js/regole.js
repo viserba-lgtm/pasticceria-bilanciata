@@ -129,7 +129,7 @@ REGOLE_BASE.macrobiotico._fonte = 'Intervalli indicativi ricavati da ricette di 
 export const CORRETTORI = {
   tradizionale: { zuccheri: 'zucchero', grassi: 'burro', acqua: 'latte', uova: 'uovo', lievito: 'lievito', sale: 'sale', addensanti: 'amidomais' },
   salutare: { zuccheri: 'zcanna', grassi: 'olioevo', acqua: 'lattepS', uova: 'uovo', lievito: 'lievito', sale: 'sale', addensanti: 'amidomais' },
-  macrobiotico: { zuccheri: 'maltoriso', grassi: 'oliomais', acqua: 'soia', uova: null, lievito: 'lievitocremor', sale: 'salemarino', addensanti: 'kuzu', lievitoBirra: 'birrasecco' },
+  macrobiotico: { zuccheri: 'maltoriso', grassi: 'oliomais', acqua: 'soia', uova: null, lievito: 'lievitocasa', sale: 'salemarino', addensanti: 'kuzu', lievitoBirra: 'birrasecco' },
   vegetale: { zuccheri: 'zcanna', grassi: 'oliogirasole', acqua: 'soia', uova: null, lievito: 'lievito', sale: 'sale', addensanti: 'amidomais', lievitoBirra: 'birrasecco' },
 };
 for (const st of ['tradizionale', 'salutare']) CORRETTORI[st].lievitoBirra = 'birrasecco';
