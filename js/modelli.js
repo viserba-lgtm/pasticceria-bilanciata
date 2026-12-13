@@ -128,6 +128,21 @@ export const MODELLI = [
     note: 'Ricetta completa della famiglia Berrino (gzrecipes.com, blog Timo e lenticchie). Il semaforo controlla la frolla; gli ingredienti segnati "farcitura" sono la crema di mele e le mele a fette.',
   },
   {
+    id: 'm-camilla', nome: 'Healthy Camilla, torta di carote senza zucchero (Federica Gif)', stile: 'macrobiotico', tipo: 'torta', porzioni: 8,
+    teglia: { forma: 'tonda', d: 21 }, cottura: { temp: 190, tempo: 40, forno: 'statico' },
+    righe: [R('farina1', 300), R('mandorle', 50), R('lievitocremor', 16), R('vaniglia', 0.3), R('limone', 3), R('carote', 150), R('uvetta', 100), R('soia', 290, 'ml'), R('oliogirasole', 50)],
+    note: 'Da Federica Gif (mipiacemifabene, 13 maggio 2020), tortiera da 21 cm: 150 g di carote a julienne, 100 g di uvetta, 300 g di latte di soia, scorza di 1 limone, 50 g di olio di girasole alto oleico (o di riso o di germe di mais), vaniglia, 300 g di farina tipo 1, 50 g di farina di mandorle, 1 bustina di lievito per dolci. Lei raccomanda di seguire le dosi alla lettera: senza uova e senza zucchero l\'equilibrio è delicato.',
+    procedimentoFonte: 'Federica Gif, mipiacemifabene',
+    procedimento: [
+      'Taglia le carote a julienne, a fiammifero: non frullarle, cambierebbe la consistenza.',
+      'Unisci le carote, l\'uvetta, il latte di soia, l\'olio e la scorza di limone.',
+      'A parte mescola la farina con la farina di mandorle, la vaniglia e il lievito, poi uniscile agli altri ingredienti e mescola bene con la frusta.',
+      'Versa in una tortiera antiaderente da 21 cm leggermente unta.',
+      'Cuoci in forno statico a 190 °C per circa 40 minuti. Non aprire mai il forno nei primi 35 minuti. Fai la prova stecchino: l\'interno non deve essere umido.',
+      'Lascia raffreddare e, se puoi, aspetta il giorno dopo: si insaporisce di più.',
+    ],
+  },
+  {
     id: 'm-pancakebanana', base: true, nome: 'Banana pancake con noci e farro integrale (Federica Gif)', stile: 'macrobiotico', tipo: 'pancake', porzioni: 3,
     righe: [R('farro', 90), R('bananapurea', 60), R('noci', 15), R('bicarbonato', 0.5), R('vaniglia', 0.3), R('soia', 150, 'ml'), R('banane', 60)],
     note: 'Da Federica Gif (mipiacemifabene, "Banana pancakes con noci e farina di farro integrale"): 1 banana molto matura (metà nell\'impasto, metà a fettine per guarnire), 90 g di farina di farro integrale, 3 noci, un pizzico di bicarbonato e di vaniglia, circa 150 g di latte vegetale al naturale. Per 2-3 porzioni. Senza zucchero.',

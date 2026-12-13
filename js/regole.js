@@ -82,7 +82,7 @@ export const REGOLE_BASE = {
     crema: { zuccheri: [8, 25], uova: [8, 30], addensanti: [5, 12] },
   },
   macrobiotico: {
-    torta: { zuccheri: [5, 45], grassi: [10, 40], acqua: [75, 120], lievito: [3, 6], sale: [0.3, 1.2], integrali: [50, 100], fonte: 'Franco Berrino, Torta Paradiso (ricetta pubblicata su panefocaccia.com): zuccheri aggiunti solo dall\'uvetta (circa 10% della farina), la dolcezza viene da mela e pera; niente olio, i grassi (circa 38%) vengono da mandorle, nocciole e semi di lino; farine 100% integrali; liquidi circa 80%; lievito circa 4%.', nota: 'Nella cucina di Berrino la dolcezza viene soprattutto dalla frutta: per questo gli zuccheri aggiunti possono essere molto bassi.', indicativo: true },
+    torta: { zuccheri: [5, 45], grassi: [10, 40], acqua: [75, 120], lievito: [3, 6], sale: [0, 1.2], integrali: [50, 100], fonte: 'Franco Berrino, Torta Paradiso (ricetta pubblicata su panefocaccia.com): zuccheri aggiunti solo dall\'uvetta (circa 10% della farina), la dolcezza viene da mela e pera; niente olio, i grassi (circa 38%) vengono da mandorle, nocciole e semi di lino; farine 100% integrali; liquidi circa 80%; lievito circa 4%.', nota: 'Nella cucina di Berrino la dolcezza viene soprattutto dalla frutta: per questo gli zuccheri aggiunti possono essere molto bassi.', indicativo: true },
     plumcake: { zuccheri: [15, 45], grassi: [15, 40], acqua: [70, 115], lievito: [3, 6], sale: [0.3, 1.2], integrali: [50, 100] },
     panspagna: {
       zuccheri: [15, 45], grassi: [10, 35], acqua: [75, 120], lievito: [3, 6], sale: [0.3, 1.2], integrali: [30, 100],
@@ -107,7 +107,7 @@ REGOLE_BASE.macrobiotico.cucchiaio = { zuccheri: [4, 15], grassi: [0, 20], adden
 // Stile Vegetale: intervalli ricavati dalle ricette di Carlotta Perego, "Cucina botanica" (vedi FONTI.md).
 const CB = 'Carlotta Perego, Cucina botanica';
 REGOLE_BASE.vegetale = {
-  torta: { zuccheri: [30, 60], grassi: [10, 40], acqua: [105, 140], lievito: [4, 7.5], sale: [0.2, 1.2], fonte: `${CB}: torta Sacher (p. 216), torta rustica susine e mandorle (p. 169), torta di carote (p. 126). Senza uova servono più liquidi e più lievito.`, nota: 'Le torte con molta verdura grattugiata (carote) o farina di frutta secca escono da questi intervalli: è normale.', indicativo: true },
+  torta: { zuccheri: [15, 60], grassi: [10, 40], acqua: [95, 140], lievito: [4, 7.5], sale: [0.2, 1.2], fonte: `${CB}: torta Sacher (p. 216), torta rustica susine e mandorle (p. 169), torta di carote (p. 126). Senza uova servono più liquidi e più lievito.`, nota: 'Le torte con molta verdura grattugiata (carote) o farina di frutta secca escono da questi intervalli: è normale.', indicativo: true },
   plumcake: { zuccheri: [30, 55], grassi: [18, 40], acqua: [100, 130], lievito: [4, 7], sale: [0.2, 1.2], nota: 'Per il plumcake vegetale l\'app usa per ora le regole della torta.', indicativo: true },
   panspagna: { zuccheri: [30, 55], grassi: [10, 35], acqua: [105, 135], lievito: [4, 7.5], sale: [0.2, 1.2], nota: 'Senza uova non si ottiene un vero pan di Spagna: l\'app usa le regole di una torta soffice.', indicativo: true },
   muffin: { zuccheri: [30, 50], grassi: [0, 25], acqua: [110, 160], lievito: [4, 6], sale: [0.3, 1.2], fonte: `${CB}: pumpkin spice muffin (p. 173) e muffin semintegrali ai mirtilli; la purea di zucca o il burro di frutta secca sostituiscono gran parte del grasso.`, indicativo: true },
