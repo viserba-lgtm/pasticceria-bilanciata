@@ -275,3 +275,14 @@ test('RIFERIMENTO COLLAUDATO: le dosi automatiche della frolla macrobiotica rica
   vicino(q('olioevo'), 50, 10);
   assert.equal(analizza({ ...r, righe: p.righe }, db, REGOLE_BASE).statoGenerale, 'verde');
 });
+
+test('BASE E FARCITURA: la crema della Crostathina completa non entra nel bilanciamento della frolla', () => {
+  const completa = analizza(modello('m-crostathinacompleta'), db, REGOLE_BASE);
+  const sola = analizza(modello('m-crostathina'), db, REGOLE_BASE);
+  for (const s of sola.semaforo) vicino(param(completa, s.param).valore, s.valore, 0.01);
+  assert.ok(completa.totale > sola.totale + 900);
+  const r = modello('m-crostathinacompleta');
+  const p = proponiDosi({ ...r, righe: r.righe.map((x) => (x.parte ? x : { ...x, qta: '' })) }, db, REGOLE_BASE, 250);
+  assert.equal(p.righe.filter((x) => x.parte === 'farcitura').length, 11);
+  vicino(p.righe.find((x) => x.ing === 'mandorle').qta, 160, 5);
+});

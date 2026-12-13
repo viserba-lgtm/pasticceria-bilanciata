@@ -216,3 +216,5 @@ table.regole input { min-height: 44px; padding: 6px 8px; max-width: 110px; }
 .passi { padding-left: 1.6em; margin: 8px 0; }
 .passi li { margin-bottom: 10px; line-height: 1.5; }
 #procTesto { min-height: 220px; }
+
+.tag-farc { grid-column: 1 / -1; font-size: .85rem; color: var(--primario); font-weight: 600; }

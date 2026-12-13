@@ -472,7 +472,7 @@ function disegnaProcedimento() {
     return;
   }
   box.innerHTML = passi.length ? `
-    <p class="nota">${mio ? 'Il tuo procedimento.' : 'Proposto dall\'app in base al tipo di dolce, allo stile e agli ingredienti: si aggiorna da solo quando cambi le dosi.'}</p>
+    <p class="nota">${mio ? (R.procedimentoFonte ? `Procedimento della ricetta originale (${esc(R.procedimentoFonte)}).` : 'Il tuo procedimento.') : 'Proposto dall\'app in base al tipo di dolce, allo stile e agli ingredienti: si aggiorna da solo quando cambi le dosi.'}</p>
     <ol class="passi">${passi.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
     <div class="azioni"><button class="btn" id="procModifica">✏️ Modifica</button>${mio ? '<button class="btn" id="procAuto">↻ Torna a quello proposto</button>' : ''}</div>`
     : '<p class="nota">Aggiungi gli ingredienti con le quantità: il procedimento comparirà qui.</p>';
@@ -571,6 +571,7 @@ function disegnaRighe() {
         ${puoMl(ing) ? `<select class="unita" aria-label="Unità"><option value="g" ${r.unita !== 'ml' ? 'selected' : ''}>g</option><option value="ml" ${r.unita === 'ml' ? 'selected' : ''}>ml</option></select>` : '<span class="unita-fissa">g</span>'}
       </div>
       <div class="perc" data-perc="${i}"></div>
+      ${r.parte === 'farcitura' ? '<span class="tag-farc">farcitura (non conta nel bilanciamento della base)</span>' : ''}
       <button class="x" aria-label="Togli ingrediente" title="Togli">✕</button>
       ${ing ? `<button class="btn piccolo sost" type="button">⇄ Sostituisci</button>` : ''}
       ${ing && ['altro', 'dolcificante'].includes(ing.cat) ? `<label class="fuori"><input type="checkbox" ${fuori ? 'checked' : ''}> a pezzi, fuori dall'impasto (non conta nel bilanciamento)</label>` : ''}
@@ -702,12 +703,16 @@ function mostraScheda() {
     <p class="nota">${esc(STILI[R.stile].nome)} · ${esc(TIPI[R.tipo].nome)}${porz ? ` · ${porz} porzioni` : ''}${teglia ? ` · ${teglia}` : ''}</p>
     <div class="banner ${a.statoGenerale}"><span class="ico">${STATI[a.statoGenerale].ico}</span><div><strong>${STATI[a.statoGenerale].txt}</strong></div></div>
     ${(() => { const m = mediaStelle(R); return m.numero ? `<p class="media-stelle"><span class="stelle">${stelle(m.media)}</span> ${num(m.media, 1)} su 5 · ${m.numero} ${m.numero === 1 ? 'prova' : 'prove'}</p>` : ''; })()}
-    <h3>Ingredienti</h3>
-    <ul class="scheda">${righe.map((r) => {
-      const ing = db[r.ing];
-      const uova = r.ing === 'uovo' && (r.unita || 'g') === 'g' ? ` <small>(circa ${num(r.qta / 50, 1)} uova)</small>` : '';
-      return `<li><span>${esc(ing.nome)}${uova}</span><strong>${num(r.qta, 1)} ${r.unita || 'g'}</strong></li>`;
-    }).join('') || '<li>Nessun ingrediente</li>'}</ul>
+    ${(() => {
+      const voce = (r) => {
+        const ing = db[r.ing];
+        const uova = r.ing === 'uovo' && (r.unita || 'g') === 'g' ? ` <small>(circa ${num(r.qta / 50, 1)} uova)</small>` : '';
+        return `<li><span>${esc(ing.nome)}${uova}</span><strong>${num(r.qta, 1)} ${r.unita || 'g'}</strong></li>`;
+      };
+      const base = righe.filter((r) => r.parte !== 'farcitura'), farc = righe.filter((r) => r.parte === 'farcitura');
+      if (!farc.length) return `<h3>Ingredienti</h3><ul class="scheda">${base.map(voce).join('') || '<li>Nessun ingrediente</li>'}</ul>`;
+      return `<h3>Per la base</h3><ul class="scheda">${base.map(voce).join('')}</ul><h3>Per la farcitura</h3><ul class="scheda">${farc.map(voce).join('')}</ul>`;
+    })()}
     <p><strong>Peso totale:</strong> ${num(a.totale)} g${porz ? ` · circa ${num(a.totale / porz)} g a porzione` : ''}</p>
     ${schedaProcedimento()}
     ${schedaCosto()}

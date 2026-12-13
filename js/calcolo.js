@@ -53,7 +53,7 @@ export function analizza(ricetta, db, regole) {
       const ing = db[r.ing];
       if (!ing) return null;
       const g = grammi(r, ing);
-      const fuori = r.fuori ?? !!ing.pezzi;
+      const fuori = r.parte === 'farcitura' ? true : (r.fuori ?? !!ing.pezzi);
       return { i, r, ing, g, fuori };
     })
     .filter(Boolean);
@@ -419,7 +419,9 @@ export function proponiDosi(ricetta, db, regole, baseG) {
   const regola = regole?.[stile]?.[tipo] || {};
   const B = Number(baseG) || BASE_PREDEFINITA[tipo];
   const note = [];
-  const righe = (ricetta.righe || []).filter((r) => db[r.ing]).map((r) => ({ ...r }));
+  // Le righe della farcitura restano come sono: le dosi si calcolano solo per la base.
+  const farcitura = (ricetta.righe || []).filter((r) => db[r.ing] && r.parte === 'farcitura').map((r) => ({ ...r }));
+  const righe = (ricetta.righe || []).filter((r) => db[r.ing] && r.parte !== 'farcitura').map((r) => ({ ...r }));
   const voci = righe.map((r, i) => ({ i, r, ing: db[r.ing], fuori: r.fuori ?? !!db[r.ing].pezzi }));
   const g = new Array(righe.length).fill(0);
   const di = (cat) => voci.filter((v) => v.ing.cat === cat);
@@ -542,12 +544,12 @@ export function proponiDosi(ricetta, db, regole, baseG) {
     v.r.unita = ml ? 'ml' : 'g';
     v.r.qta = ml ? arrotDose(grammiFinali / (v.ing.densita || 1)) : grammiFinali;
   });
-  return { righe: voci.map((v) => v.r), note, base: B };
+  return { righe: [...voci.map((v) => v.r), ...farcitura], note, base: B };
 }
 
 // Dosi a partire da porzioni o teglia: trova la quantità di farina (o di liquido per le creme)
 // che dà il peso totale giusto, poi calcola tutto il resto con proponiDosi.
-const pesoTotale = (righe, db) => righe.reduce((t, r) => t + (db[r.ing] ? grammi(r, db[r.ing]) : 0), 0);
+const pesoTotale = (righe, db) => righe.reduce((t, r) => t + (db[r.ing] && r.parte !== 'farcitura' ? grammi(r, db[r.ing]) : 0), 0);
 const MISURE_TONDE = [16, 18, 20, 22, 24, 26, 28, 30];
 
 export function dosiPerObiettivo(ricetta, db, regole, obiettivo) {

@@ -106,4 +106,25 @@ export const MODELLI = [
     righe: [R('tofu', 300), R('anacardi', 100), R('soia', 100, 'ml'), R('maltoriso', 60), R('limonesucco', 30, 'ml'), R('agar', 2), R('limone', 3), R('vaniglia', 2), R('salemarino', 0.5)],
     note: 'Per una crostata da 22-24 cm sulla frolla della Crostathina già cotta e raffreddata. Anacardi ammollati 2 ore; sciogli l\'agar nella bevanda di soia fredda e fai bollire 2 minuti, poi frulla tutto fino a crema liscia. Versa sulla base e lascia rassodare in frigorifero almeno 3 ore. Dosi indicative, non ancora provate.',
   },
+  {
+    id: 'm-crostathinacompleta', base: true, nome: 'Crostathina di Berrino (completa) ★ collaudata', stile: 'macrobiotico', tipo: 'frolla', porzioni: 10,
+    righe: [
+      R('farinaint', 250), R('uvetta', 160), R('mandorle', 160), R('olioevo', 50), R('soia', 40, 'ml'), R('limonesucco', 15), R('bicarbonato', 5), R('salemarino', 1), R('limone', 3),
+      R('soia', 180, 'ml', { parte: 'farcitura' }), R('mele', 180, 'g', { parte: 'farcitura' }), R('olioevo', 50, 'g', { parte: 'farcitura' }), R('datteri', 16, 'g', { parte: 'farcitura' }),
+      R('farinaint', 20, 'g', { parte: 'farcitura' }), R('bicarbonato', 0.5, 'g', { parte: 'farcitura' }), R('salemarino', 0.5, 'g', { parte: 'farcitura' }), R('limone', 3, 'g', { parte: 'farcitura' }),
+      R('vaniglia', 1, 'g', { parte: 'farcitura' }), R('mele', 540, 'g', { parte: 'farcitura' }), R('limonesucco', 10, 'ml', { parte: 'farcitura' }),
+    ],
+    procedimentoFonte: 'famiglia Berrino, dosi da gzrecipes.com / Timo e lenticchie',
+    procedimento: [
+      'Metti a bagno 160 g di uvetta in un po\' di latte di soia tiepido per almeno 15 minuti.',
+      'In una ciotola mescola 250 g di farina integrale con 5 g di bicarbonato e la scorza di mezzo limone.',
+      'Frulla l\'uvetta ammollata con il suo latte; aggiungi 15 g di succo di limone, 50 g di olio extravergine e un pizzico di sale. Trita finissime 160 g di mandorle e uniscile.',
+      'Unisci il composto alla farina e impasta. Stendi la frolla nella teglia da 22-24 cm (con queste dosi vengono 2 crostate) creando un bordo, e precuoci 5 minuti a 180 °C.',
+      'Crema di mele: taglia una mela (circa 180 g) a pezzetti. In un pentolino metti 50 g di olio, la mela, un pizzico di bicarbonato e di sale, 2 datteri tritati e 2 cucchiai di farina; mescola, aggiungi 180 g di latte di soia e cuoci 5-10 minuti. Frulla e aggiungi scorza di limone e vaniglia.',
+      'Taglia 3 mele (circa 540 g) a fettine sottili e bagnale con succo di limone perché non anneriscano.',
+      'Versa la crema sulla base, disponi sopra le fettine di mela (se vuoi con cannella e lamelle di mandorla) e cuoci circa 30 minuti a 180 °C.',
+      'Se vuoi, appena sfornata spennella con poco malto di riso sciolto in acqua per lucidarla. Si conserva 2-3 giorni in frigorifero.',
+    ],
+    note: 'Ricetta completa della famiglia Berrino (gzrecipes.com, blog Timo e lenticchie). Il semaforo controlla la frolla; gli ingredienti segnati "farcitura" sono la crema di mele e le mele a fette.',
+  },
 ];
