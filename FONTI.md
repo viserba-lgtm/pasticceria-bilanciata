@@ -59,6 +59,8 @@ Regole proprie, separate da quelle classiche:
 
 **Torta (aggiornata a dicembre 2026)**: Franco Berrino, *Torta Paradiso*, ricetta pubblicata su [panefocaccia.com](https://panefocaccia.com/): farina integrale 90 g, fiocchi d'avena, di farro e riso soffiato 30 g ciascuno, farina di mandorle, semi di lino e nocciole 40 g ciascuno, latte di riso 150 g, uvetta 30 g, una mela, una pera, mezza bustina di lievito, scorza di limone, sale. Zuccheri aggiunti circa 10% della farina (solo uvetta), grassi circa 38% (frutta secca e semi, niente olio), liquidi circa 80% con la frutta a pezzi. Per questo gli zuccheri aggiunti minimi della torta macrobiotica sono scesi dal 15% al 5% e i grassi massimi sono saliti al 40%.
 
+**Frolla (dicembre 2026)**: *Crostathina* della famiglia Berrino, dosi da gzrecipes.com (blog *Timo e lenticchie*), dal video originale: frolla con 250 g di farina integrale, 160 g di uvetta, 160 g di mandorle, 5 cucchiai di olio EVO, 1 cucchiaio di succo di limone, 1 cucchiaino di bicarbonato; crema di mele con 180 g di latte di soia, una mela, 5 cucchiai di olio, 2 datteri, 2 cucchiai di farina. Frolla: zuccheri 38%, grassi 55%, liquidi 34%, lievito 6%. Per questo la frolla macrobiotica ora accetta grassi fino al 58% e lievito fino al 6,5%. Crema: zuccheri aggiunti 6%, addensanti 7% dei liquidi, già dentro gli intervalli.
+
 Gli altri intervalli sono ricavati da ricette di dolci in stile macrobiotico e "macromediterraneo" pubblicate online, per esempio adattamenti dai libri di Franco Berrino come *Ventun giorni per rinascere*. Le fonti con numeri precisi sono poche: gli intervalli vanno verificati con l'esperienza.
 
 ## Dolci al cucchiaio (indicativo)

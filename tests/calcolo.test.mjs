@@ -263,3 +263,15 @@ test('PROCEDIMENTO: proposto per ogni modello, con quantità e cottura', async (
   assert.match(c[0], /3 uova \(150 g\)/);
   assert.ok(c.some((t) => /170-180 °C/.test(t)));
 });
+
+test('RIFERIMENTO COLLAUDATO: le dosi automatiche della frolla macrobiotica ricalcano la Crostathina di Berrino', () => {
+  const m = modello('m-crostathina');
+  const r = { ...m, righe: m.righe.map((x) => ({ ing: x.ing, qta: '', unita: x.unita })) };
+  const p = dosiPerObiettivo(r, db, REGOLE_BASE, { modo: 'farina', farina: 250 });
+  const q = (id) => p.righe.find((x) => x.ing === id).qta;
+  vicino(q('uvetta'), 160, 20); // con i valori dell'app per l'uvetta
+  vicino(q('bicarbonato'), 5, 0.6);
+  vicino(q('mandorle'), 160, 5);
+  vicino(q('olioevo'), 50, 10);
+  assert.equal(analizza({ ...r, righe: p.righe }, db, REGOLE_BASE).statoGenerale, 'verde');
+});

@@ -88,7 +88,7 @@ export const REGOLE_BASE = {
     },
     muffin: { zuccheri: [15, 45], grassi: [12, 35], acqua: [85, 130], lievito: [3.5, 6.5], sale: [0.3, 1.2], integrali: [50, 100] },
     biscotti: { zuccheri: [10, 45], grassi: [15, 40], acqua: [10, 45], lievito: [0, 3], sale: [0.2, 1.2], integrali: [50, 100] },
-    frolla: { zuccheri: [15, 40], grassi: [18, 40], acqua: [15, 40], lievito: [0, 2], sale: [0.2, 1.2], integrali: [50, 100] },
+    frolla: { zuccheri: [15, 45], grassi: [18, 58], acqua: [15, 40], lievito: [0, 6.5], sale: [0.2, 1.2], integrali: [50, 100], fonte: 'Crostathina della famiglia Berrino (dosi da gzrecipes.com / Timo e lenticchie): 250 g farina integrale, 160 g uvetta, 160 g mandorle, 5 cucchiai di olio EVO, succo di limone, 1 cucchiaino di bicarbonato. Zuccheri circa 38% (solo uvetta), grassi circa 55% (mandorle e olio), lievito circa 6% in lievito equivalente.', nota: 'Le frolle di Berrino sono morbide: molta frutta secca al posto del burro e bicarbonato attivato dal limone. Ricetta collaudata dall\'utente: il calcolo automatico delle dosi punta alle sue proporzioni.', obiettivo: { zuccheri: 38, grassi: 54, acqua: 33, lievito: 6, sale: 0.4, altro: { mandorle: 64, nocciole: 64 } } },
     crema: { zuccheri: [5, 20], addensanti: [4, 10] },
   },
 };

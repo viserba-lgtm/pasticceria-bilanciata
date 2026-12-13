@@ -86,4 +86,14 @@ export const MODELLI = [
     righe: [R('farinaint', 90), R('avena', 30), R('farrofiocchi', 30), R('risosoffiato', 30), R('mandorle', 40), R('lino', 40), R('nocciole', 40), R('bevriso', 150, 'ml'), R('uvetta', 30), R('mele', 180), R('pere', 180), R('lievitocremor', 8), R('limone', 3), R('salemarino', 1)],
     note: 'Dalla ricetta del dottor Franco Berrino pubblicata su panefocaccia.com: una mela e una pera (circa 180 g l\'una), uvetta ammollata, niente zucchero e niente olio.',
   },
+  {
+    id: 'm-crostathina', nome: 'Frolla della Crostathina (Berrino) ★ collaudata', stile: 'macrobiotico', tipo: 'frolla', porzioni: 10,
+    righe: [R('farinaint', 250), R('uvetta', 160), R('mandorle', 160), R('olioevo', 50), R('soia', 40, 'ml'), R('limonesucco', 15), R('bicarbonato', 5), R('salemarino', 1), R('limone', 3)],
+    note: 'Dalla Crostathina della famiglia Berrino (gzrecipes.com, blog Timo e lenticchie). Uvetta ammollata nel latte di soia tiepido e frullata; mandorle tritate finissime. Per 2 crostate da 22-24 cm: precottura 5 minuti a 180 °C, poi con la crema di mele altri 30 minuti.',
+  },
+  {
+    id: 'm-cremamele', nome: 'Crema di mele (Berrino)', stile: 'macrobiotico', tipo: 'crema', porzioni: 6,
+    righe: [R('soia', 180, 'ml'), R('mele', 180, 'g', { fuori: false }), R('oliomais', 50), R('datteri', 16), R('farinaint', 20), R('salemarino', 0.5), R('limone', 2), R('vaniglia', 1)],
+    note: 'Per la Crostathina: mela a pezzetti cotta 5-10 minuti con olio, datteri, farina e latte di soia, poi frullata. La mela qui è frullata nella crema, quindi conta nel bilanciamento.',
+  },
 ];

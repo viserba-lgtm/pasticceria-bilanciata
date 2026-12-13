@@ -423,7 +423,8 @@ export function proponiDosi(ricetta, db, regole, baseG) {
   const voci = righe.map((r, i) => ({ i, r, ing: db[r.ing], fuori: r.fuori ?? !!db[r.ing].pezzi }));
   const g = new Array(righe.length).fill(0);
   const di = (cat) => voci.filter((v) => v.ing.cat === cat);
-  const mezzo = (p) => (Array.isArray(regola[p]) ? (regola[p][0] + Math.min(regola[p][1], 9999)) / 2 : null);
+  // Obiettivo: le proporzioni di una ricetta di riferimento collaudata, se c'è; altrimenti metà intervallo.
+  const mezzo = (p) => (!Array.isArray(regola[p]) ? null : regola.obiettivo?.[p] ?? (regola[p][0] + Math.min(regola[p][1], 9999)) / 2);
 
   // 1. La base: farine (o liquidi per le creme)
   if (tipoBase === 'farina') {
@@ -461,7 +462,7 @@ export function proponiDosi(ricetta, db, regole, baseG) {
   const Bt = () => (tipoBase === 'totale' ? totCorrente() : B);
 
   // 2. Ingredienti "altro": dose iniziale indicativa in % sulla base
-  const tabAltro = tipoBase === 'totale' ? DOSI_ALTRO_CUCCHIAIO : DOSI_ALTRO;
+  const tabAltro = { ...(tipoBase === 'totale' ? DOSI_ALTRO_CUCCHIAIO : DOSI_ALTRO), ...(regola.obiettivo?.altro || {}) };
   const metti_altro = () => { for (const v of di('altro')) if (!sonoBasi.has(v.i)) g[v.i] = (Bt() * (tabAltro[v.ing.id] ?? 10)) / 100; };
   metti_altro();
   if (di('altro').some((v) => !['limone', 'vaniglia'].includes(v.ing.id))) note.push('Cacao, frutta secca, frutta e aromi hanno una dose iniziale indicativa: cambiala a piacere.');
