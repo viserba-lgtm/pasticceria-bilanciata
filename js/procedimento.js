@@ -82,6 +82,16 @@ export function generaProcedimento(ricetta, db) {
     return passi;
   }
 
+  if (tipo === 'crepes') {
+    p(`In una ciotola mescola ${elenco([...farine, ...sale, ...polveri, ...dolciSecchi])}.`);
+    if (uova.length) p(`Sbatti ${elenco(uova)} e uniscile alla farina.`);
+    p(`Versa a filo ${elenco([...liquidi, ...oli, ...burro, ...dolciUmidi, ...aromi]) || 'il liquido'}, mescolando con la frusta finché la pastella è liscia e senza grumi.`);
+    p('Lascia riposare la pastella almeno 30 minuti (anche in frigorifero).');
+    p(k.testo);
+    p('Impila le crêpes su un piatto e farciscile a piacere.');
+    return passi;
+  }
+
   if (tipo === 'crema') {
     if (uova.length) {
       p(`Scalda ${elenco(liquidi)}${aromi.length ? ` con ${elenco(aromi)}` : ''} senza farlo bollire.`);

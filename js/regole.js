@@ -19,6 +19,7 @@ export const TIPI = {
   biscotti: { nome: 'Biscotti', base: 'farina' },
   frolla: { nome: 'Frolla / crostata', base: 'farina' },
   lievitati: { nome: 'Lievitati dolci (lievito di birra)', base: 'farina' },
+  crepes: { nome: 'Crêpes (in padella)', base: 'farina' },
   crema: { nome: 'Crema / farcitura', base: 'liquido' },
   cucchiaio: { nome: 'Dolci al cucchiaio', base: 'totale' },
 };
@@ -129,6 +130,13 @@ REGOLE_BASE.tradizionale.lievitati = {
   nota: 'Comprende sia le brioche (zuccheri 10-20%) sia i dolci lievitati più ricchi, come i ciambelloni con pasta madre (zuccheri circa 30%).',
 };
 
+// Crêpes: pastella cotta in padella. Percentuali sulla farina.
+const FG = 'Federica Gif (Instagram @federicagif, "Crêpes che passione")';
+REGOLE_BASE.tradizionale.crepes = { acqua: [110, 270], uova: [0, 100], zuccheri: [0, 15], grassi: [0, 25], sale: [0.2, 1.5], fonte: `Ricetta classica francese (circa 125 g di farina, 2-3 uova, 250-300 ml di latte, 20-30 g di burro) e la versione "più classica" di ${FG}: 150 g di farina, 1 uovo, 150 g di bevanda vegetale (liquidi 118%).`, indicativo: true };
+REGOLE_BASE.salutare.crepes = { acqua: [110, 220], uova: [0, 70], zuccheri: [0, 8], grassi: [0, 15], sale: [0.2, 1.2], integrali: [50, 100], indicativo: true };
+REGOLE_BASE.macrobiotico.crepes = { acqua: [150, 210], zuccheri: [0, 8], grassi: [0, 10], sale: [0.2, 1.2], integrali: [50, 100], fonte: `${FG}: "la più elastica" con 100 g di farina tipo 1 e 180 g di bevanda vegetale (liquidi circa 165%); senza glutine con 100 g di grano saraceno e 200 g di acqua (200%). Niente zucchero, niente grassi, niente lievito.` };
+REGOLE_BASE.vegetale.crepes = { acqua: [150, 210], zuccheri: [0, 10], grassi: [0, 10], sale: [0.2, 1.2], fonte: REGOLE_BASE.macrobiotico.crepes.fonte };
+
 // Note comuni agli stili (mostrate nella pagina Fonti e nel semaforo).
 REGOLE_BASE.salutare._fonte = 'Intervalli dell\'app, indicativi: zuccheri circa un terzo in meno e grassi circa un quinto in meno rispetto al tradizionale; almeno metà delle farine integrali o semintegrali.';
 REGOLE_BASE.macrobiotico._fonte = 'Intervalli indicativi ricavati da ricette di dolci in stile macrobiotico e "macromediterraneo" (es. ricette ispirate a Franco Berrino). Le fonti con numeri precisi sono poche: modificali secondo la tua esperienza.';
@@ -176,6 +184,14 @@ export const COTTURA = {
   muffin: { temp: [180, 190], tempo: [20, 25], prova: 'stecchino asciutto al centro' },
   biscotti: { temp: [170, 180], tempo: [12, 18], prova: 'bordi appena dorati: induriscono raffreddando' },
   frolla: { temp: [170, 180], tempo: [30, 40], prova: 'bordi e fondo dorati (per biscotti di frolla: 12-15 minuti)' },
+  crepes: {
+    fornello: {
+      tradizionale: 'Padella antiaderente da 22-24 cm ben calda e appena unta: versa un mestolino di pastella, ruota la padella per stenderla sottile, cuoci 1-2 minuti finché si stacca, gira e cuoci ancora 1 minuto.',
+      salutare: 'Padella antiaderente da 22-24 cm ben calda e appena unta: versa un mestolino di pastella, ruota la padella per stenderla sottile, cuoci 1-2 minuti finché si stacca, gira e cuoci ancora 1 minuto.',
+      macrobiotico: 'Padella antiaderente da 22-24 cm ben calda e appena unta con olio: versa un mestolino di pastella, ruota per stenderla sottile, cuoci 1-2 minuti finché si stacca, gira e cuoci ancora 1 minuto. La pastella di grano saraceno va mescolata prima di ogni crêpe.',
+      vegetale: 'Padella antiaderente da 22-24 cm ben calda e appena unta con olio: versa un mestolino di pastella, ruota per stenderla sottile, cuoci 1-2 minuti finché si stacca, gira e cuoci ancora 1 minuto.',
+    },
+  },
   cucchiaio: {
     fornello: {
       tradizionale: 'Budino: porta a bollore il latte con amido e zucchero mescolando, cuoci 1-2 minuti. Panna cotta: scalda la panna senza bollire e sciogli la gelatina ammollata. Poi almeno 4 ore in frigorifero.',
@@ -199,6 +215,6 @@ export const COTTURA = {
 // - PORZIONE_G: grammi di dolce per una porzione (per muffin e biscotti: per un pezzo);
 // - RESA_TEGLIA: grammi di impasto per ogni cm² di teglia, ricavati dalle ricette modello
 //   (es. pan di Spagna classico 600 g in teglia da 24 cm = 1,3 g/cm²; quattro quarti 800 g in stampo 25x11 = 2,9 g/cm²).
-export const PORZIONE_G = { torta: 90, plumcake: 80, panspagna: 60, muffin: 85, biscotti: 20, frolla: 50, crema: 80, lievitati: 70, cucchiaio: 120 };
+export const PORZIONE_G = { torta: 90, plumcake: 80, panspagna: 60, muffin: 85, biscotti: 20, frolla: 50, crema: 80, lievitati: 70, cucchiaio: 120, crepes: 50 };
 export const RESA_TEGLIA = { torta: 1.8, plumcake: 2.9, panspagna: 1.3, frolla: 1.0 };
-export const NOME_PORZIONE = { muffin: ['muffin', 'muffin'], biscotti: ['biscotto', 'biscotti'] };
+export const NOME_PORZIONE = { muffin: ['muffin', 'muffin'], biscotti: ['biscotto', 'biscotti'], crepes: ['crêpe', 'crêpes'] };

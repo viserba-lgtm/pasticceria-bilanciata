@@ -127,4 +127,19 @@ export const MODELLI = [
     ],
     note: 'Ricetta completa della famiglia Berrino (gzrecipes.com, blog Timo e lenticchie). Il semaforo controlla la frolla; gli ingredienti segnati "farcitura" sono la crema di mele e le mele a fette.',
   },
+  {
+    id: 'm-crepeselastiche', base: true, nome: 'Crêpes elastiche (Federica Gif)', stile: 'macrobiotico', tipo: 'crepes', porzioni: 5,
+    righe: [R('farina1', 100), R('soia', 175, 'ml'), R('salemarino', 0.5)],
+    note: 'Da Federica Gif ("Crêpes che passione"): 100 g di farina tipo 1, 180 g di bevanda vegetale, un pizzico di sale marino. Circa 5 crêpes.',
+  },
+  {
+    id: 'm-crepessaraceno', nome: 'Crêpes di grano saraceno senza glutine (Federica Gif)', stile: 'macrobiotico', tipo: 'crepes', porzioni: 6,
+    righe: [R('saraceno', 100), R('acqua', 200, 'ml'), R('salemarino', 0.5)],
+    note: 'Da Federica Gif: 100 g di farina di grano saraceno, 200 g di acqua, un pizzico di sale marino.',
+  },
+  {
+    id: 'm-crepesclassiche', nome: 'Crêpes con uovo (Federica Gif)', stile: 'tradizionale', tipo: 'crepes', porzioni: 7,
+    righe: [R('farina0', 150), R('uovo', 50), R('soia', 145, 'ml'), R('sale', 1)],
+    note: 'Da Federica Gif ("più classica delle altre"): 1 uovo, 150 g di farina, 150 g di bevanda vegetale, un pizzico di sale.',
+  },
 ];

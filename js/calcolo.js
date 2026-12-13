@@ -405,7 +405,7 @@ export function mediaStelle(ricetta) {
 // Dati stile, tipo e ingredienti scelti (senza quantità), calcola le dosi in modo che
 // ogni voce del semaforo stia a metà del suo intervallo. Gli ingredienti "altro"
 // (cacao, frutta secca, aromi...) ricevono una dose iniziale indicativa.
-export const BASE_PREDEFINITA = { torta: 300, plumcake: 250, panspagna: 150, muffin: 250, biscotti: 300, frolla: 300, crema: 500, lievitati: 400, cucchiaio: 600 };
+export const BASE_PREDEFINITA = { torta: 300, plumcake: 250, panspagna: 150, muffin: 250, biscotti: 300, frolla: 300, crema: 500, lievitati: 400, cucchiaio: 600, crepes: 150 };
 const DOSI_CUCCHIAIO_BASE = ['ricotta', 'mascarpone', 'anacardi', 'tofu'];
 const DOSI_ALTRO_CUCCHIAIO = { tofu: 45, anacardi: 30, ricotta: 40, mascarpone: 40, chia: 12, cacao: 4, cioccolato: 12, mandorle: 10, nocciole: 10, noci: 10, pistacchi: 10, cocco: 8, mele: 30, limone: 0.5, vaniglia: 0.3, confettura: 10 };
 const DOSI_ALTRO = { cacao: 12, cioccolato: 30, mandorle: 25, nocciole: 25, noci: 25, mele: 100, limone: 1.5, vaniglia: 0.5, ricotta: 60 };
