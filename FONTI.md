@@ -57,7 +57,9 @@ Regole proprie, separate da quelle classiche:
 - niente uova, burro, latticini e zucchero raffinato;
 - miele e zucchero di canna integrale "di solito evitati".
 
-Gli intervalli sono ricavati da ricette di dolci in stile macrobiotico e "macromediterraneo" pubblicate online, per esempio adattamenti dai libri di Franco Berrino come *Ventun giorni per rinascere*. Le fonti con numeri precisi sono poche: gli intervalli vanno verificati con l'esperienza.
+**Torta (aggiornata a dicembre 2026)**: Franco Berrino, *Torta Paradiso*, ricetta pubblicata su [panefocaccia.com](https://panefocaccia.com/): farina integrale 90 g, fiocchi d'avena, di farro e riso soffiato 30 g ciascuno, farina di mandorle, semi di lino e nocciole 40 g ciascuno, latte di riso 150 g, uvetta 30 g, una mela, una pera, mezza bustina di lievito, scorza di limone, sale. Zuccheri aggiunti circa 10% della farina (solo uvetta), grassi circa 38% (frutta secca e semi, niente olio), liquidi circa 80% con la frutta a pezzi. Per questo gli zuccheri aggiunti minimi della torta macrobiotica sono scesi dal 15% al 5% e i grassi massimi sono saliti al 40%.
+
+Gli altri intervalli sono ricavati da ricette di dolci in stile macrobiotico e "macromediterraneo" pubblicate online, per esempio adattamenti dai libri di Franco Berrino come *Ventun giorni per rinascere*. Le fonti con numeri precisi sono poche: gli intervalli vanno verificati con l'esperienza.
 
 ## Dolci al cucchiaio (indicativo)
 Percentuali sul **peso totale** del dolce (non sulla farina). Gli addensanti sono in "amido equivalente": amido e kuzu 1, farina 0,6, gelatina 4, agar-agar 8, semi di chia 0,4 (forze indicative dell'app).

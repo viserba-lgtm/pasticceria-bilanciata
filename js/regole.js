@@ -80,7 +80,7 @@ export const REGOLE_BASE = {
     crema: { zuccheri: [8, 25], uova: [8, 30], addensanti: [5, 12] },
   },
   macrobiotico: {
-    torta: { zuccheri: [15, 45], grassi: [10, 35], acqua: [75, 120], lievito: [3, 6], sale: [0.3, 1.2], integrali: [50, 100] },
+    torta: { zuccheri: [5, 45], grassi: [10, 40], acqua: [75, 120], lievito: [3, 6], sale: [0.3, 1.2], integrali: [50, 100], fonte: 'Franco Berrino, Torta Paradiso (ricetta pubblicata su panefocaccia.com): zuccheri aggiunti solo dall\'uvetta (circa 10% della farina), la dolcezza viene da mela e pera; niente olio, i grassi (circa 38%) vengono da mandorle, nocciole e semi di lino; farine 100% integrali; liquidi circa 80%; lievito circa 4%.', nota: 'Nella cucina di Berrino la dolcezza viene soprattutto dalla frutta: per questo gli zuccheri aggiunti possono essere molto bassi.', indicativo: true },
     plumcake: { zuccheri: [15, 45], grassi: [15, 40], acqua: [70, 115], lievito: [3, 6], sale: [0.3, 1.2], integrali: [50, 100] },
     panspagna: {
       zuccheri: [15, 45], grassi: [10, 35], acqua: [75, 120], lievito: [3, 6], sale: [0.3, 1.2], integrali: [30, 100],

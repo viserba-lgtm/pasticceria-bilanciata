@@ -3,6 +3,7 @@ import { analizza, alternative, sostituzione, scala, areaTeglia, consigliCottura
 import { CATEGORIE, FONTI, ALLERGENI, INGREDIENTI_BASE } from './ingredienti.js';
 import { STILI, TIPI, PARAMETRI, REGOLE_BASE, RESA_TEGLIA, NOME_PORZIONE } from './regole.js';
 import { MODELLI } from './modelli.js';
+import { leggiProcedimento } from './procedimento.js';
 import * as S from './store.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -140,6 +141,7 @@ let apriSceltaAllAvvio = false;
 let salvaTimer;
 
 function editor(id) {
+  modificaProcedimento = false;
   R = S.ricetta(id);
   if (!R) { app.innerHTML = '<p>Ricetta non trovata.</p><a class="btn" href="#/archivio">Torna all\'archivio</a>'; return; }
   app.innerHTML = `
@@ -160,6 +162,8 @@ function editor(id) {
           <button class="btn" id="aggiungi">＋ Aggiungi un ingrediente</button>
         </div>
         <div class="totali" id="totali"></div>
+        <h2>Procedimento</h2>
+        <div class="riquadro" id="procedimento"></div>
         <h2>Costo</h2>
         <div class="riquadro" id="costo"></div>
         <h2>Cottura</h2>
@@ -418,6 +422,38 @@ function conferma(testo, siOk) {
   (d) => { $('#confOk', d).onclick = () => { d.close(); siOk(); }; });
 }
 
+// ---------- Procedimento
+let modificaProcedimento = false;
+function disegnaProcedimento() {
+  const box = $('#procedimento');
+  if (!box) return;
+  const { passi, mio } = leggiProcedimento(R, db);
+  if (modificaProcedimento) {
+    box.innerHTML = `<p class="nota">Scrivi un passaggio per riga.</p>
+      <textarea id="procTesto" rows="10">${esc(passi.join('\n'))}</textarea>
+      <div class="azioni"><button class="btn" id="procAnnulla">Annulla</button><button class="btn primario" id="procSalva">Salva il mio procedimento</button></div>`;
+    $('#procAnnulla').onclick = () => { modificaProcedimento = false; disegnaProcedimento(); };
+    $('#procSalva').onclick = () => {
+      const righe = $('#procTesto').value.split('\n').map((x) => x.replace(/^\s*\d+[.)]\s*/, '').trim()).filter(Boolean);
+      R.procedimento = righe.length ? righe : null;
+      modificaProcedimento = false;
+      S.salvaRicetta(R);
+      disegnaProcedimento();
+      avviso('Procedimento salvato');
+    };
+    return;
+  }
+  box.innerHTML = passi.length ? `
+    <p class="nota">${mio ? 'Il tuo procedimento.' : 'Proposto dall\'app in base al tipo di dolce, allo stile e agli ingredienti: si aggiorna da solo quando cambi le dosi.'}</p>
+    <ol class="passi">${passi.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+    <div class="azioni"><button class="btn" id="procModifica">✏️ Modifica</button>${mio ? '<button class="btn" id="procAuto">↻ Torna a quello proposto</button>' : ''}</div>`
+    : '<p class="nota">Aggiungi gli ingredienti con le quantità: il procedimento comparirà qui.</p>';
+  const m = $('#procModifica');
+  if (m) m.onclick = () => { modificaProcedimento = true; disegnaProcedimento(); };
+  const au = $('#procAuto');
+  if (au) au.onclick = () => { R.procedimento = null; S.salvaRicetta(R); disegnaProcedimento(); avviso('Procedimento proposto ripristinato'); };
+}
+
 function disegnaCosto() {
   const visti = new Set();
   const ingr = R.righe.map((r) => db[r.ing]).filter((i) => i && !visti.has(i.id) && visti.add(i.id));
@@ -516,6 +552,7 @@ function disegnaRighe() {
   }).join('');
   disegnaCottura();
   disegnaCosto();
+  disegnaProcedimento();
   $('#righe').innerHTML = html || '<p class="vuoto">Nessun ingrediente. Premi "Aggiungi ingrediente".</p>';
 
   document.querySelectorAll('#righe .riga').forEach((el) => {
@@ -542,6 +579,7 @@ function disegnaRighe() {
 
 function aggiornaAnalisi() {
   aggiornaCosto();
+  if (!modificaProcedimento) disegnaProcedimento();
   const a = analizza(R, db, regole);
   const baseNome = a.tipoBase === 'liquido' ? 'liquidi' : a.tipoBase === 'totale' ? 'totale' : 'farina';
 
@@ -603,6 +641,11 @@ function applica(c) {
 }
 const arrot = (n) => Math.round(n * 10) / 10;
 
+function schedaProcedimento() {
+  const { passi } = leggiProcedimento(R, db);
+  return passi.length ? `<h3>Procedimento</h3><ol class="passi">${passi.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>` : '';
+}
+
 function schedaCosto() {
   const c = costoRicetta(R, db);
   if (!c.totale) return '';
@@ -638,6 +681,7 @@ function mostraScheda() {
       return `<li><span>${esc(ing.nome)}${uova}</span><strong>${num(r.qta, 1)} ${r.unita || 'g'}</strong></li>`;
     }).join('') || '<li>Nessun ingrediente</li>'}</ul>
     <p><strong>Peso totale:</strong> ${num(a.totale)} g${porz ? ` · circa ${num(a.totale / porz)} g a porzione` : ''}</p>
+    ${schedaProcedimento()}
     ${schedaCosto()}
     ${schedaCottura()}
     <p><strong>Allergeni:</strong> ${esc(a.allergeni.join(', ') || 'nessuno tra i 14 principali')}</p>
@@ -657,6 +701,7 @@ function stampa() {
     <p><strong>Totale:</strong> ${num(a.totale)} g</p>
     <h2>Bilanciamento: ${STATI[a.statoGenerale].txt}</h2>
     <ul>${[...a.semaforo, ...a.avvisiStile].map((v) => `<li>${STATI[v.stato].ico} <strong>${esc(v.nome || v.titolo)}</strong>: ${esc(v.testo)} ${v.correzione?.testo ? esc(v.correzione.testo) : ''}</li>`).join('')}</ul>
+    ${schedaProcedimento()}
     ${schedaCosto()}
     ${schedaCottura()}
     <p><strong>Zuccheri:</strong> ${esc(a.etichettaZuccheri)}</p>

@@ -81,4 +81,9 @@ export const MODELLI = [
     righe: [R('succomela', 300, 'ml'), R('bevriso', 200, 'ml'), R('maltoriso', 30), R('kuzu', 30), R('salemarino', 0.5), R('limone', 2)],
     note: 'Sciogliere il kuzu nel liquido freddo, portare a bollore mescolando finché diventa trasparente.',
   },
+  {
+    id: 'm-paradiso', nome: 'Torta Paradiso (Franco Berrino)', stile: 'macrobiotico', tipo: 'torta', porzioni: 8,
+    righe: [R('farinaint', 90), R('avena', 30), R('farrofiocchi', 30), R('risosoffiato', 30), R('mandorle', 40), R('lino', 40), R('nocciole', 40), R('bevriso', 150, 'ml'), R('uvetta', 30), R('mele', 180), R('pere', 180), R('lievitocremor', 8), R('limone', 3), R('salemarino', 1)],
+    note: 'Dalla ricetta del dottor Franco Berrino pubblicata su panefocaccia.com: una mela e una pera (circa 180 g l\'una), uvetta ammollata, niente zucchero e niente olio.',
+  },
 ];

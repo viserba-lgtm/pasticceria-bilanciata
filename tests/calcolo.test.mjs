@@ -251,3 +251,15 @@ test('CAROTE GRATTUGIATE: di solito fuori dai liquidi (torta carote e mandorle d
   assert.equal(param(a, 'acqua').stato, 'verde');
   assert.ok(param(a, 'acqua').valore < 90);
 });
+
+test('PROCEDIMENTO: proposto per ogni modello, con quantità e cottura', async () => {
+  const { generaProcedimento } = await import('../js/procedimento.js');
+  for (const m of MODELLI) {
+    const passi = generaProcedimento(m, db);
+    assert.ok(passi.length >= 3, `${m.nome}: troppo pochi passaggi`);
+    assert.ok(!passi.some((t) => /undefined|NaN/.test(t)), `${m.nome}: ${passi.join(' | ')}`);
+  }
+  const c = generaProcedimento(modello('m-ciambellone'), db);
+  assert.match(c[0], /3 uova \(150 g\)/);
+  assert.ok(c.some((t) => /170-180 °C/.test(t)));
+});
