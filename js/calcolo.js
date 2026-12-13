@@ -62,7 +62,7 @@ export function analizza(ricetta, db, regole) {
   const impasto = righe.filter((x) => !x.fuori);
   const somma = (lista, f) => lista.reduce((s, x) => s + f(x), 0);
 
-  const farina = somma(impasto, (x) => (x.ing.cat === 'farina' ? x.g : 0));
+  const farina = somma(impasto, (x) => (x.ing.cat === 'farina' ? x.g : x.g * (x.ing.farinaInterna || 0)));
   const liquidi = somma(impasto, (x) => (x.ing.cat === 'liquido' ? x.g : 0));
   const pesoImpasto = impasto.reduce((t, x) => t + x.g, 0);
   const base = tipoBase === 'liquido' ? liquidi : tipoBase === 'totale' ? pesoImpasto : farina;

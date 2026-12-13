@@ -71,6 +71,10 @@ Percentuali sul **peso totale** del dolce (non sulla farina). Gli addensanti son
 - **Salutare** e **macrobiotico**: intervalli dell'app, indicativi.
 Porzione: circa 120 g.
 
+## Dolci lievitati con pasta madre
+- **Ciambellone alla banana con pasta madre**, [La Regina del Sapone](https://www.lareginadelsapone.com/) (2011, licenza CC BY-NC-ND: usate solo le proporzioni, con attribuzione): farina 0 450 g, pasta acida 200 g, zucchero circa 175 g, 2 uova, mezzo bicchiere di olio EVO e di latte, banane 800 g a pezzi, limone, rum, vaniglia, sale. Contando la farina della pasta madre (circa 2/3): zuccheri 30%, grassi 19%, liquidi 45%, lievito equivalente 1,7%. Cottura: 200 °C per 20 minuti, poi 180 °C per circa 45 minuti. Per questo i lievitati tradizionali ora accettano zuccheri fino al 32% e grassi fino al 22%.
+- **Pasta madre**: 100 g lievitano come circa 10-12 g di lievito di birra fresco (circa 5 g di secco); regola pratica dell'app, indicativa.
+
 ## Lievitati negli altri stili
 Per ora i lievitati tradizionali, salutari e macrobiotici usano gli stessi intervalli di quelli vegetali, segnati come indicativi: una brioche classica con burro e uova ha più grassi.
 

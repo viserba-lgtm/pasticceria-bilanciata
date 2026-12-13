@@ -121,6 +121,14 @@ for (const st of ['tradizionale', 'salutare', 'macrobiotico']) {
   REGOLE_BASE[st].lievitati = { ...REGOLE_BASE.vegetale.lievitati, nota: 'Intervalli indicativi ricavati da lievitati vegetali: una brioche classica con burro e uova ha più grassi.', fonte: REGOLE_BASE.vegetale.lievitati.fonte, indicativo: true };
 }
 
+// Lievitati tradizionali: anche dolci lievitati soffici con uova e più zucchero (es. ciambellone con pasta madre).
+REGOLE_BASE.tradizionale.lievitati = {
+  ...REGOLE_BASE.tradizionale.lievitati,
+  zuccheri: [8, 32], grassi: [4, 22], sale: [0.4, 1.2],
+  fonte: `${REGOLE_BASE.vegetale.lievitati.fonte} Ciambellone alla banana con pasta madre di La Regina del Sapone (lareginadelsapone.com, 2011): zuccheri 30%, grassi 19%, liquidi 45%, pasta madre circa 34% delle farine.`,
+  nota: 'Comprende sia le brioche (zuccheri 10-20%) sia i dolci lievitati più ricchi, come i ciambelloni con pasta madre (zuccheri circa 30%).',
+};
+
 // Note comuni agli stili (mostrate nella pagina Fonti e nel semaforo).
 REGOLE_BASE.salutare._fonte = 'Intervalli dell\'app, indicativi: zuccheri circa un terzo in meno e grassi circa un quinto in meno rispetto al tradizionale; almeno metà delle farine integrali o semintegrali.';
 REGOLE_BASE.macrobiotico._fonte = 'Intervalli indicativi ricavati da ricette di dolci in stile macrobiotico e "macromediterraneo" (es. ricette ispirate a Franco Berrino). Le fonti con numeri precisi sono poche: modificali secondo la tua esperienza.';

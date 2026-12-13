@@ -103,6 +103,7 @@ export const INGREDIENTI_BASE = [
   // LIEVITANTI
   I('lievito', 'Lievito per dolci', 'lievitante', [5, 0, 0, 0], { potere: 1, fonte: 'CONVENZIONE' }),
   I('birrasecco', 'Lievito di birra secco', 'lievitante', [5, 0, 0, 0], { potere: 0, birra: 1, fonte: 'CONVENZIONE', nota: 'Per i lievitati dolci. 1 g di secco equivale a circa 2-2,5 g di fresco.' }),
+  I('pastamadre', 'Pasta madre (lievito naturale da pane, pasta acida)', 'lievitante', [33, 0, 0.7, 7], { potere: 0, birra: 0.05, farinaInterna: 0.67, allergeni: ['glutine'], fonte: 'CONVENZIONE', indicativo: true, nota: 'Pasta madre solida (idratazione circa 50%: due terzi farina, un terzo acqua; la sua farina conta nella base di calcolo). Regola pratica: 100 g di pasta madre lievitano come circa 10-12 g di lievito di birra fresco, cioè circa 5 g di secco. Tempi lunghi: rinfresco la sera prima e 2-3 lievitazioni.' }),
   I('birrafresco', 'Lievito di birra fresco', 'lievitante', [70, 0, 0, 0], { potere: 0, birra: 0.45, fonte: 'CONVENZIONE', indicativo: true, nota: 'In Cucina botanica 5 g di secco = 10 g di fresco e 8 g = 20 g: l\'app usa 1 g fresco = 0,45 g secco.' }),
   I('lievitocremor', 'Lievito per dolci al cremor tartaro', 'lievitante', [5, 0, 0, 0], { potere: 1, fonte: 'CONVENZIONE' }),
   I('lievitocasa', 'Lievito naturale per dolci (cremor tartaro e bicarbonato)', 'lievitante', [5, 0, 0, 0], { potere: 1, fonte: 'REGINASAPONE', nota: 'Miscela: 100 g di cremor tartaro, 70 g di bicarbonato, 30 g di amido di mais. Dose: 25 g per 500 g di farina (5%). Il bicarbonato è il 35% della miscela: forza circa pari al lievito per dolci (35% x 3 = 1,05).' }),
@@ -131,6 +132,7 @@ export const INGREDIENTI_BASE = [
   I('chia', 'Semi di chia', 'altro', [5.8, 0, 30.7, 16.5], { potereAddensante: 0.4, fonte: 'USDA', nota: 'Assorbono liquido e addensano: nei dolci al cucchiaio valgono come addensante (forza indicativa).' }),
   I('carote', 'Carote grattugiate', 'altro', [88.3, 4.7, 0.2, 0.9], { pezzi: true, fonte: 'USDA', nota: 'Grattugiate trattengono quasi tutta la loro acqua: per questo di solito non contano nei liquidi. Se le frulli in purea, togli la spunta "a pezzi".' }),
   I('pere', 'Pere (a pezzi)', 'altro', [84, 9.8, 0.1, 0.4], { pezzi: true, fonte: 'USDA', nota: 'Una pera media pesa circa 180 g (indicativo).' }),
+  I('banane', 'Banane (a pezzi)', 'altro', [74.9, 12.2, 0.3, 1.1], { pezzi: true, fonte: 'USDA' }),
   I('fichi', 'Fichi freschi', 'altro', [79.1, 16.3, 0.3, 0.8], { fonte: 'USDA' }),
   I('fragole', 'Fragole', 'altro', [91, 4.9, 0.3, 0.7], { pezzi: true, fonte: 'USDA' }),
   I('mascarpone', 'Mascarpone', 'altro', [48, 3.5, 42, 5], { animale: true, allergeni: ['latte'], macro: 'no', fonte: 'ETICHETTA', indicativo: true }),
