@@ -43,6 +43,9 @@ Ricavato da 18 ricette di dolci di **Carlotta Perego, *Cucina botanica. Vegetale
 - Non usate: brownies e tortino al cioccolato (dolci a base di cioccolato), tiramisù, cheesecake, budino di chia e "biscotti" istantanei (senza cottura).
 Lo stile vegetale ammette zucchero di canna, sciroppi e olio di cocco ed esclude uova, latte, burro e miele. Il libro non è macrobiotico.
 
+#### Ricette dal web fornite dall'utente
+- **Torta alle carote e mandorle**, [panefocaccia.com](https://panefocaccia.com/recipe/162-torta-alle-carote-e-mandorle/): farina 00 200 g, fecola 50 g, carote 250 g, mandorle 100 g, succo d'arancia 75 g, zucchero 200 g, olio 80 g, 3 uova, 16 g di lievito. Con le carote grattugiate "a pezzi" rientra negli intervalli tradizionali (zuccheri 80%, grassi 58%, liquidi 77%, uova 60%); contando l'acqua delle carote i liquidi salirebbero al 165%. Per questo le carote grattugiate di solito non contano nei liquidi.
+
 ### Salutare (indicativo)
 Scelta dell'app, non presa da una norma:
 - zuccheri circa un terzo in meno del tradizionale;

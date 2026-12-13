@@ -244,3 +244,10 @@ test('DOLCI AL CUCCHIAIO: percentuali sul peso totale e dosi da porzioni', () =>
   vicino(p.totale, 720, 10); // 6 x 120 g
   assert.equal(analizza({ ...r, righe: p.righe }, db, REGOLE_BASE).statoGenerale, 'verde');
 });
+
+test('CAROTE GRATTUGIATE: di solito fuori dai liquidi (torta carote e mandorle di panefocaccia.com)', () => {
+  const r = { stile: 'tradizionale', tipo: 'torta', righe: [['farina00', 200], ['fecola', 50], ['carote', 250], ['mandorle', 100], ['succoarancia', 75], ['zucchero', 200], ['oliogirasole', 80], ['uovo', 150], ['lievito', 16], ['sale', 1]].map(([ing, qta]) => ({ ing, qta, unita: 'g' })) };
+  const a = analizza(r, db, REGOLE_BASE);
+  assert.equal(param(a, 'acqua').stato, 'verde');
+  assert.ok(param(a, 'acqua').valore < 90);
+});
