@@ -1,4 +1,4 @@
-// Ricette modello da cui partire. Le dosi sono quelle tipiche delle ricette casalinghe
+// Ricette modello da cui partire. "base: true" = ricetta di base (frolle, pan di Spagna, creme...). Le dosi sono quelle tipiche delle ricette casalinghe
 // e servono come punto di partenza: si possono modificare liberamente.
 const R = (ing, qta, unita = 'g', extra = {}) => ({ ing, qta, unita, ...extra });
 
@@ -14,12 +14,12 @@ export const MODELLI = [
     note: 'Stampo da plumcake 25 x 11 cm.',
   },
   {
-    id: 'm-panspagna', nome: 'Pan di Spagna', stile: 'tradizionale', tipo: 'panspagna', porzioni: 10,
+    id: 'm-panspagna', base: true, nome: 'Pan di Spagna', stile: 'tradizionale', tipo: 'panspagna', porzioni: 10,
     righe: [R('uovo', 300), R('zucchero', 150), R('farina00', 75), R('fecola', 75), R('sale', 1), R('vaniglia', 2)],
     note: 'Montare a lungo uova e zucchero. Teglia di 24 cm.',
   },
   {
-    id: 'm-frolla', nome: 'Pasta frolla 3:2:1', stile: 'tradizionale', tipo: 'frolla', porzioni: 10,
+    id: 'm-frolla', base: true, nome: 'Pasta frolla 3:2:1', stile: 'tradizionale', tipo: 'frolla', porzioni: 10,
     righe: [R('farina00', 300), R('burro', 200), R('zucchero', 100), R('uovo', 50), R('sale', 1), R('limone', 5)],
     note: 'Per una crostata di 24-26 cm.',
   },
@@ -28,7 +28,7 @@ export const MODELLI = [
     righe: [R('farina00', 250), R('zucchero', 120), R('burro', 100), R('uovo', 100), R('latte', 200, 'ml'), R('lievito', 12), R('sale', 2)],
   },
   {
-    id: 'm-pasticcera', nome: 'Crema pasticcera', stile: 'tradizionale', tipo: 'crema', porzioni: 8,
+    id: 'm-pasticcera', base: true, nome: 'Crema pasticcera', stile: 'tradizionale', tipo: 'crema', porzioni: 8,
     righe: [R('latte', 500, 'ml'), R('tuorlo', 100), R('zucchero', 150), R('amidomais', 45), R('limone', 3)],
   },
   {
@@ -47,7 +47,7 @@ export const MODELLI = [
     note: 'Dosi indicative di una frolla senza burro, uova e zucchero.',
   },
   {
-    id: 'm-cremamacro', nome: 'Crema di soia al kuzu', stile: 'macrobiotico', tipo: 'crema', porzioni: 6,
+    id: 'm-cremamacro', base: true, nome: 'Crema di soia al kuzu', stile: 'macrobiotico', tipo: 'crema', porzioni: 6,
     righe: [R('soia', 500, 'ml'), R('maltoriso', 80), R('kuzu', 35), R('salemarino', 0.5), R('limone', 3)],
     note: 'Sciogliere il kuzu nella bevanda fredda prima di scaldare.',
   },
@@ -57,12 +57,12 @@ export const MODELLI = [
     note: 'Torta senza uova, latte e burro: più liquidi e più lievito di una torta classica. Teglia da 22 cm.',
   },
   {
-    id: 'm-frollaveg', nome: 'Frolla vegetale all\'olio', stile: 'vegetale', tipo: 'frolla', porzioni: 10,
+    id: 'm-frollaveg', base: true, nome: 'Frolla vegetale all\'olio', stile: 'vegetale', tipo: 'frolla', porzioni: 10,
     righe: [R('farina1', 300), R('zcanna', 50), R('oliogirasole', 75), R('soia', 60, 'ml'), R('acqua', 15), R('lievito', 7), R('sale', 2), R('limone', 4)],
     note: 'Proporzioni in linea con le frolle di Cucina botanica (C. Perego). Per una crostata da 24 cm.',
   },
   {
-    id: 'm-lievitatoveg', nome: 'Lievitato dolce vegetale (brioche)', stile: 'vegetale', tipo: 'lievitati', porzioni: 12,
+    id: 'm-lievitatoveg', base: true, nome: 'Lievitato dolce vegetale (brioche)', stile: 'vegetale', tipo: 'lievitati', porzioni: 12,
     righe: [R('farina0', 300), R('farina1', 200), R('zcanna', 70), R('soia', 260, 'ml'), R('oliogirasole', 50), R('birrasecco', 7), R('sale', 5)],
     note: 'Lasciar lievitare finché raddoppia (1-3 ore), formare e far lievitare ancora 1 ora.',
   },
@@ -87,12 +87,12 @@ export const MODELLI = [
     note: 'Dalla ricetta del dottor Franco Berrino pubblicata su panefocaccia.com: una mela e una pera (circa 180 g l\'una), uvetta ammollata, niente zucchero e niente olio. Non ancora provata: dopo averla fatta, segna com\'è venuta nel diario delle prove.',
   },
   {
-    id: 'm-crostathina', nome: 'Frolla della Crostathina (Berrino) ★ collaudata', stile: 'macrobiotico', tipo: 'frolla', porzioni: 10,
+    id: 'm-crostathina', base: true, nome: 'Frolla della Crostathina (Berrino) ★ collaudata', stile: 'macrobiotico', tipo: 'frolla', porzioni: 10,
     righe: [R('farinaint', 250), R('uvetta', 160), R('mandorle', 160), R('olioevo', 50), R('soia', 40, 'ml'), R('limonesucco', 15), R('bicarbonato', 5), R('salemarino', 1), R('limone', 3)],
     note: 'Dalla Crostathina della famiglia Berrino (gzrecipes.com, blog Timo e lenticchie). Uvetta ammollata nel latte di soia tiepido e frullata; mandorle tritate finissime. Per 2 crostate da 22-24 cm: precottura 5 minuti a 180 °C, poi con la crema di mele altri 30 minuti. Base adatta anche ad altre farciture: vedi i modelli \"Farcitura di pesche\" e \"Crema tipo cheesecake\".',
   },
   {
-    id: 'm-cremamele', nome: 'Crema di mele (Berrino)', stile: 'macrobiotico', tipo: 'crema', porzioni: 6,
+    id: 'm-cremamele', base: true, nome: 'Crema di mele (Berrino)', stile: 'macrobiotico', tipo: 'crema', porzioni: 6,
     righe: [R('soia', 180, 'ml'), R('mele', 180, 'g', { fuori: false }), R('oliomais', 50), R('datteri', 16), R('farinaint', 20), R('salemarino', 0.5), R('limone', 2), R('vaniglia', 1)],
     note: 'Per la Crostathina: mela a pezzetti cotta 5-10 minuti con olio, datteri, farina e latte di soia, poi frullata. La mela qui è frullata nella crema, quindi conta nel bilanciamento.',
   },

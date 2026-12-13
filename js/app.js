@@ -21,13 +21,14 @@ let regole = S.regole();
 
 // ---------- Navigazione
 const rotte = {
-  '': home, nuova, ricetta: editor, archivio, backup, fonti, ingredienti, ingrediente: schedaIngrediente,
+  '': home, nuova, base: ricetteBase, ricetta: editor, archivio, backup, fonti, ingredienti, ingrediente: schedaIngrediente,
 };
 function vai(hash) { location.hash = hash; }
 function instrada() {
   const [, nome = '', arg] = location.hash.split('/');
   db = S.dbIngredienti();
   regole = S.regole();
+  app.onclick = null;
   (rotte[nome] || home)(arg && decodeURIComponent(arg));
   window.scrollTo(0, 0);
   document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('attivo', a.getAttribute('href') === '#/' + nome));
@@ -52,6 +53,7 @@ function home() {
     </section>
     <div class="griglia-btn">
       <a class="btn grande primario" href="#/nuova">＋ Nuova ricetta</a>
+      <a class="btn grande" href="#/base">⭐ Ricette di base</a>
       <a class="btn grande" href="#/archivio">📖 Le mie ricette</a>
       <a class="btn grande" href="#/backup">💾 Copia di sicurezza</a>
       <a class="btn grande" href="#/ingredienti">🧂 Ingredienti</a>
@@ -69,6 +71,27 @@ function cardRicetta(r) {
     <span class="card-testo"><strong>${esc(r.nome || 'Senza nome')}</strong>
     <small>${esc(STILI[r.stile]?.nome)} · ${esc(TIPI[r.tipo]?.nome)}</small></span>
     ${(() => { const m = mediaStelle(r); return m.numero ? `<span class="stelle-card" title="Media ${num(m.media, 1)} su 5"><span class="stelle">${stelle(m.media)}</span><small>${m.numero} ${m.numero === 1 ? 'prova' : 'prove'}</small></span>` : ''; })()}</a>`;
+}
+
+// ---------- Ricette di base
+function ricetteBase() {
+  app.innerHTML = `
+    <h1>Ricette di base</h1>
+    <p>Le preparazioni fondamentali da cui partire: frolle, pan di Spagna, creme e impasti. Toccane una per crearne una copia tua da modificare.</p>
+    ${Object.entries(STILI).map(([k, st]) => {
+      const lista = MODELLI.filter((m) => m.base && m.stile === k);
+      return lista.length ? `<h2>${esc(st.nome)}</h2><div class="lista">${lista.map((m) => `<button class="card" data-m="${m.id}">
+        <span class="card-testo"><strong>${esc(m.nome)}</strong><small>${esc(TIPI[m.tipo].nome)}</small></span><span>›</span></button>`).join('')}</div>` : '';
+    }).join('')}`;
+  app.onclick = (e) => {
+    const b = e.target.closest('[data-m]');
+    if (!b) return;
+    app.onclick = null;
+    const m = structuredClone(MODELLI.find((x) => x.id === b.dataset.m));
+    const r = { ...m, id: S.nuovoId(), modello: m.id, creato: new Date().toISOString() };
+    S.salvaRicetta(r);
+    vai('#/ricetta/' + r.id);
+  };
 }
 
 // ---------- Nuova ricetta
@@ -91,14 +114,18 @@ function nuova() {
       <p class="nota">Oppure da un modello, qui sotto.</p>
     </details>
     <input type="file" id="file" accept=".json,application/json" hidden>
-    <h2>Oppure da un modello</h2>
+    <h2>⭐ Ricette di base</h2>
+    <div class="lista" id="modelliBase"></div>
+    <h2>Altri modelli</h2>
     <div class="lista" id="modelli"></div>
   `;
   const stile = () => $('input[name=stile]:checked').value;
   const mostraModelli = () => {
     const lista = MODELLI.filter((m) => m.stile === stile());
-    $('#modelli').innerHTML = lista.map((m) => `<button class="card" data-m="${m.id}">
-      <span class="card-testo"><strong>${esc(m.nome)}</strong><small>${esc(TIPI[m.tipo].nome)}</small></span><span>›</span></button>`).join('');
+    const card = (m) => `<button class="card" data-m="${m.id}">
+      <span class="card-testo"><strong>${esc(m.nome)}</strong><small>${esc(TIPI[m.tipo].nome)}</small></span><span>›</span></button>`;
+    $('#modelliBase').innerHTML = lista.filter((m) => m.base).map(card).join('') || '<p class="vuoto">Nessuna ricetta di base per questo stile.</p>';
+    $('#modelli').innerHTML = lista.filter((m) => !m.base).map(card).join('') || '<p class="vuoto">Nessun altro modello.</p>';
   };
   mostraModelli();
   $('#sceltaStile').addEventListener('change', mostraModelli);
@@ -108,6 +135,7 @@ function nuova() {
     S.salvaRicetta(r);
     vai('#/ricetta/' + r.id);
   };
+  $('#modelliBase').onclick = (e) => $('#modelli').onclick(e);
   $('#modelli').onclick = (e) => {
     const b = e.target.closest('[data-m]');
     if (!b) return;
