@@ -47,9 +47,9 @@ export const INGREDIENTI_BASE = [
   I('farinaint', 'Farina integrale di grano tenero', 'farina', [13.4, 2.1, 1.9, 11.9], { integrale: true, allergeni: ['glutine'], fonte: 'CREA' }),
   I('farro', 'Farina integrale di farro', 'farina', [11.0, 6.8, 2.4, 14.6], { integrale: true, allergeni: ['glutine'], fonte: 'USDA' }),
   I('riso', 'Farina di riso integrale', 'farina', [12.0, 0.7, 2.8, 7.2], { integrale: true, fonte: 'USDA' }),
-  I('mais', 'Farina di mais fioretto', 'farina', [10.9, 0.6, 3.9, 6.9], { fonte: 'USDA', indicativo: true }),
+  I('mais', 'Farina di mais fioretto', 'farina', [10.3, 0.6, 3.6, 8.1], { fonte: 'USDA', indicativo: true }),
   I('saraceno', 'Farina di grano saraceno', 'farina', [11.2, 2.6, 3.1, 12.6], { integrale: true, fonte: 'USDA' }),
-  I('avena', 'Fiocchi o farina d\'avena', 'farina', [8.5, 1, 7, 15], { integrale: true, allergeni: ['glutine'], fonte: 'USDA', nota: 'L\'avena è tra i cereali con glutine per la legge europea, salvo prodotti certificati senza glutine.' }),
+  I('avena', 'Fiocchi o farina d\'avena', 'farina', [10.8, 1.0, 6.5, 13.2], { integrale: true, allergeni: ['glutine'], fonte: 'USDA', nota: 'L\'avena è tra i cereali con glutine per la legge europea, salvo prodotti certificati senza glutine.' }),
   I('farrofiocchi', 'Fiocchi di farro', 'farina', [11, 6.8, 2.4, 14.6], { integrale: true, allergeni: ['glutine'], fonte: 'USDA', indicativo: true, nota: 'Valori del farro intero.' }),
   I('risosoffiato', 'Riso soffiato', 'farina', [4, 0.5, 0.6, 6], { fonte: 'ETICHETTA', indicativo: true }),
   I('amidomais', 'Amido di mais (maizena)', 'farina', [8.3, 0, 0.1, 0.3], { amido: true, fonte: 'USDA' }),
@@ -65,7 +65,7 @@ export const INGREDIENTI_BASE = [
   I('sciropporiso', 'Sciroppo di riso (senza orzo)', 'dolcificante', [22, 76.8, 0.2, 0.5], { aggiunto: true, fonte: 'ETICHETTA', indicativo: true }),
   I('maltoorzo', 'Malto d\'orzo', 'dolcificante', [24, 50, 0, 1], { aggiunto: true, allergeni: ['glutine'], fonte: 'ETICHETTA', indicativo: true }),
   I('datteri', 'Datteri secchi denocciolati', 'dolcificante', [20.5, 63.4, 0.4, 2.5], { aggiunto: true, fonte: 'USDA' }),
-  I('uvetta', 'Uvetta', 'dolcificante', [15.4, 59.2, 0.5, 3.1], { aggiunto: true, allergeni: ['solfiti'], fonte: 'USDA', nota: 'Alcune uvette sono trattate con solfiti: controlla l\'etichetta.' }),
+  I('uvetta', 'Uvetta', 'dolcificante', [15.5, 65.2, 0.3, 3.3], { aggiunto: true, allergeni: ['solfiti'], fonte: 'USDA', nota: 'Alcune uvette sono trattate con solfiti: controlla l\'etichetta.' }),
   I('succomela', 'Succo di mela (senza zuccheri aggiunti)', 'dolcificante', [88.2, 9.6, 0.1, 0.1], { aggiunto: true, fonte: 'USDA', densita: 1.04 }),
   I('agave', 'Sciroppo d\'agave', 'dolcificante', [23, 68, 0.5, 0.1], { aggiunto: true, densita: 1.35, fonte: 'USDA' }),
   I('pastadatteri', 'Pasta di datteri', 'dolcificante', [25, 55, 0.4, 2], { aggiunto: true, fonte: 'STIMA_DATTERI', indicativo: true }),
@@ -117,7 +117,7 @@ export const INGREDIENTI_BASE = [
   // ADDENSANTI
   I('kuzu', 'Kuzu', 'addensante', [14, 0, 0.1, 0.2], { fonte: 'ETICHETTA', indicativo: true }),
   I('gelatina', 'Gelatina in fogli (colla di pesce)', 'addensante', [13, 0, 0.1, 85.6], { potereAddensante: 4, animale: true, macro: 'no', fonte: 'USDA', indicativo: true, nota: 'Di origine animale. Va ammollata e sciolta nel liquido caldo, senza bollire. Forza indicativa: circa metà dell\'agar-agar.' }),
-  I('agar', 'Agar-agar in polvere', 'addensante', [16.3, 0, 0, 0.5], { fonte: 'USDA', indicativo: true, nota: 'Molto più forte del kuzu: bastano pochi grammi per mezzo litro.' }),
+  I('agar', 'Agar-agar in polvere', 'addensante', [8.7, 3.0, 0.3, 6.2], { fonte: 'USDA', indicativo: true, nota: 'Molto più forte del kuzu: bastano pochi grammi per mezzo litro.' }),
 
   // ALTRO
   I('cacao', 'Cacao amaro in polvere', 'altro', [3.0, 1.8, 13.7, 19.6], { fonte: 'USDA' }),
