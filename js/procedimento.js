@@ -100,7 +100,7 @@ export function generaProcedimento(ricetta, db) {
     const agar = addensanti.filter((v) => v.ing.id === 'agar');
     const amidi = [...addensanti.filter((v) => !['gelatina', 'agar'].includes(v.ing.id)), ...farine];
     const chia = id('chia');
-    const crema = c('altro').filter((v) => ['anacardi', 'mascarpone', 'ricotta'].includes(v.ing.id));
+    const crema = c('altro').filter((v) => ['anacardi', 'mascarpone', 'ricotta', 'tofu'].includes(v.ing.id));
     if (crema.some((v) => v.ing.id === 'anacardi')) p(`Metti a bagno ${elenco(crema.filter((v) => v.ing.id === 'anacardi'))} per almeno 2 ore (oppure 10 minuti in acqua bollente), poi scolali bene.`);
     if (gelatina.length) {
       p(`Ammolla ${elenco(gelatina)} in acqua fredda per 10 minuti.`);

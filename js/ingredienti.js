@@ -133,6 +133,8 @@ export const INGREDIENTI_BASE = [
   I('carote', 'Carote grattugiate', 'altro', [88.3, 4.7, 0.2, 0.9], { pezzi: true, fonte: 'USDA', nota: 'Grattugiate trattengono quasi tutta la loro acqua: per questo di solito non contano nei liquidi. Se le frulli in purea, togli la spunta "a pezzi".' }),
   I('pere', 'Pere (a pezzi)', 'altro', [84, 9.8, 0.1, 0.4], { pezzi: true, fonte: 'USDA', nota: 'Una pera media pesa circa 180 g (indicativo).' }),
   I('banane', 'Banane (a pezzi)', 'altro', [74.9, 12.2, 0.3, 1.1], { pezzi: true, fonte: 'USDA' }),
+  I('pesche', 'Pesche (a fette)', 'altro', [88.9, 8.4, 0.3, 0.9], { pezzi: true, fonte: 'USDA' }),
+  I('tofu', 'Tofu al naturale', 'altro', [84.6, 0.6, 4.8, 8.1], { allergeni: ['soia'], fonte: 'USDA', nota: 'Frullato fa da base cremosa al posto di ricotta e formaggio fresco.' }),
   I('fichi', 'Fichi freschi', 'altro', [79.1, 16.3, 0.3, 0.8], { fonte: 'USDA' }),
   I('fragole', 'Fragole', 'altro', [91, 4.9, 0.3, 0.7], { pezzi: true, fonte: 'USDA' }),
   I('mascarpone', 'Mascarpone', 'altro', [48, 3.5, 42, 5], { animale: true, allergeni: ['latte'], macro: 'no', fonte: 'ETICHETTA', indicativo: true }),
