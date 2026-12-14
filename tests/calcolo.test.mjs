@@ -298,3 +298,12 @@ test('PANCAKE: i banana pancake di Federica Gif sono verdi e le dosi automatiche
   assert.equal(g('bananapurea'), 60);
   assert.equal(g('noci'), 15);
 });
+
+test('SOSTITUZIONE LIEVITI: si conserva la forza lievitante, non il peso', () => {
+  const r = { stile: 'macrobiotico', tipo: 'frolla', righe: [{ ing: 'farinaint', qta: 250, unita: 'g' }, { ing: 'bicarbonato', qta: 5, unita: 'g' }] };
+  const s = sostituzione(r, 1, 'lievitocasa', db);
+  assert.equal(s.righe[1].ing, 'lievitocasa');
+  assert.equal(s.righe[1].qta, 15);
+  const b = sostituzione({ ...r, righe: [r.righe[0], { ing: 'birrafresco', qta: 10, unita: 'g' }] }, 1, 'birrasecco', db);
+  assert.equal(b.righe[1].qta, 4.5);
+});

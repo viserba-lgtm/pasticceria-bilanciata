@@ -264,8 +264,8 @@ export function controllaStile(stile, righe, db, ricetta) {
 // Criterio: si mantiene uguale il componente che conta per quella categoria
 // (zuccheri per i dolcificanti, grasso per i grassi, acqua per liquidi e uova, peso per il resto).
 // Poi si ricalcolano i liquidi: la differenza d'acqua viene compensata sul liquido principale.
-const CRITERIO = { dolcificante: 'zuccheri', grasso: 'grassi', liquido: 'acqua', uovo: 'acqua' };
-const CRITERIO_TESTO = { zuccheri: 'stessa quantità di zuccheri', grassi: 'stessa quantità di grasso', acqua: 'stessa quantità di acqua', peso: 'stesso peso' };
+const CRITERIO = { dolcificante: 'zuccheri', grasso: 'grassi', liquido: 'acqua', uovo: 'acqua', lievitante: 'potere' };
+const CRITERIO_TESTO = { zuccheri: 'stessa quantità di zuccheri', grassi: 'stessa quantità di grasso', acqua: 'stessa quantità di acqua', potere: 'stessa forza lievitante', birra: 'stessa forza lievitante', peso: 'stesso peso' };
 
 const qtaTonda = (n) => (n < 10 ? tondo(n, 1) : Math.round(n));
 const puoMl = (ing) => ing && (ing.cat === 'liquido' || (ing.densita && ing.densita !== 1));
@@ -294,6 +294,7 @@ export function sostituzione(ricetta, indice, idNuovo, db, stile = ricetta.stile
   if (!A || !B) return { righe, testo: ['Sostituzione non possibile.'], grammi: 0 };
   const gA = grammi(r, A);
   let criterio = CRITERIO[A.cat] || 'peso';
+  if (criterio === 'potere' && A.birra && B.birra) criterio = 'birra';
   const comp = (i) => (criterio === 'peso' ? 1 : (i[criterio] || 0) / 100);
   if (criterio !== 'peso' && (!comp(A) || !comp(B))) criterio = 'peso';
   const mappa = (stile === 'vegetale' ? SOSTITUZIONI_VEG : SOSTITUZIONI_MACRO)[A.id];

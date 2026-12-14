@@ -40,7 +40,7 @@ function avviso(testo) {
   t.textContent = testo;
   t.classList.add('vis');
   clearTimeout(avviso.t);
-  avviso.t = setTimeout(() => t.classList.remove('vis'), 2600);
+  avviso.t = setTimeout(() => t.classList.remove('vis'), Math.max(2600, testo.length * 60));
 }
 
 // ---------- Home
@@ -588,9 +588,17 @@ function disegnaRighe() {
     const i = Number(el.dataset.i);
     const r = R.righe[i];
     $('.ing', el).onchange = (e) => {
-      r.ing = e.target.value;
-      if (!puoMl(db[r.ing])) r.unita = 'g';
-      delete r.fuori;
+      const vecchio = db[r.ing], nuovo = db[e.target.value];
+      if (vecchio && nuovo && vecchio.cat === nuovo.cat && Number(r.qta) > 0) {
+        // Stessa famiglia (lievito, zucchero, grasso, liquido…): ricalcola i grammi come "Sostituisci"
+        const ris = sostituzione(R, i, nuovo.id, db, R.stile);
+        R.righe = ris.righe;
+        avviso(ris.testo.join(' '));
+      } else {
+        r.ing = e.target.value;
+        if (!puoMl(db[r.ing])) r.unita = 'g';
+        delete r.fuori;
+      }
       salva(); disegnaRighe();
       $(`.riga[data-i="${i}"] .qta`)?.focus();
     };
