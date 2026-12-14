@@ -5,6 +5,7 @@ import { STILI, TIPI, PARAMETRI, REGOLE_BASE, RESA_TEGLIA, NOME_PORZIONE } from 
 import { MODELLI } from './modelli.js';
 import { leggiProcedimento } from './procedimento.js';
 import * as S from './store.js';
+import { caricaJsPdf, creaPdf, suIPhone } from './pdf.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const app = $('#app');
@@ -224,6 +225,7 @@ function editor(id) {
     sel?.focus();
   };
   $("#btnStampa").onclick = stampa;
+  if (suIPhone()) caricaJsPdf().catch(() => {});
   $('#btnScheda').onclick = mostraScheda;
   $('#btnScala').onclick = apriRidimensiona;
   $('#scegliIng').onclick = apriSceltaIngredienti;
@@ -748,7 +750,41 @@ function stampa() {
     <p><strong>Zuccheri:</strong> ${esc(a.etichettaZuccheri)}</p>
     <p><strong>Allergeni:</strong> ${esc(a.allergeni.join(', ') || 'nessuno tra i 14 principali')}</p>
     ${R.note ? `<h2>Note</h2><p class="note-stampa">${esc(R.note)}</p>` : ''}`;
-  window.print();
+  if (suIPhone()) stampaPdf();
+  else window.print();
+}
+
+// Sull'iPhone: crea un PDF e apre "Condividi", dove c'è "Stampa" (e anche "Salva su File", Mail, WhatsApp…).
+async function stampaPdf() {
+  let file;
+  try {
+    await caricaJsPdf();
+    const doc = creaPdf($('#stampa'));
+    const nome = (R.nome || 'Ricetta').replace(/[^\p{L}\p{N} _-]/gu, '').replace(/\s+/g, ' ').trim() || 'Ricetta';
+    file = new File([doc.output('blob')], `${nome}.pdf`, { type: 'application/pdf' });
+  } catch {
+    avviso('Non riesco a creare il PDF: controlla la connessione e riprova.');
+    return;
+  }
+  const condividi = async () => {
+    try {
+      await navigator.share({ files: [file], title: file.name });
+      return true;
+    } catch (e) {
+      return e?.name === 'AbortError';
+    }
+  };
+  if (navigator.canShare?.({ files: [file] }) && (await condividi())) return;
+  // Se il telefono vuole un secondo tocco, o non sa condividere file: chiediamo di nuovo, oppure apriamo il PDF.
+  const url = URL.createObjectURL(file);
+  apriDialogo(`<h2>🖨 Scheda pronta</h2>
+    <p>Il PDF della ricetta è pronto. Premi il tasto qui sotto e scegli <strong>Stampa</strong> (oppure "Salva su File", Mail, WhatsApp…).</p>
+    <div class="azioni">
+      ${navigator.canShare?.({ files: [file] }) ? '<button class="btn primario" id="pdfCondividi">Condividi o stampa</button>' : `<a class="btn primario" href="${url}" target="_blank" rel="noopener">Apri il PDF</a>`}
+      <button class="btn" data-chiudi>Chiudi</button>
+    </div>`);
+  const b = $('#pdfCondividi');
+  if (b) b.onclick = async () => { if (await condividi()) $('#dialogo').close(); };
 }
 
 // ---------- Archivio

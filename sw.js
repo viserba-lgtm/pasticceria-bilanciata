@@ -1,8 +1,8 @@
 // Funzionamento senza internet: salva i file dell'app nel dispositivo.
-const VERSIONE = 'pb-v22';
+const VERSIONE = 'pb-v23';
 const FILE = [
   './', './index.html', './css/app.css', './manifest.webmanifest',
-  './js/app.js', './js/calcolo.js', './js/ingredienti.js', './js/regole.js', './js/modelli.js', './js/store.js', './js/procedimento.js',
+  './js/app.js', './js/calcolo.js', './js/ingredienti.js', './js/regole.js', './js/modelli.js', './js/store.js', './js/procedimento.js', './js/pdf.js', './js/vendor/jspdf.umd.min.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
 ];
 self.addEventListener('install', (e) => {
