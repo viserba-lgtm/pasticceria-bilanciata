@@ -756,35 +756,40 @@ function stampa() {
 
 // Sull'iPhone: crea un PDF e apre "Condividi", dove c'è "Stampa" (e anche "Salva su File", Mail, WhatsApp…).
 async function stampaPdf() {
+  // Apriamo subito una finestra: il tocco su "Condividi o stampa" avviene lì, così l'iPhone lo accetta sempre.
+  const d = apriDialogo(`<h2>🖨 Stampa la ricetta</h2>
+    <p id="pdfStato">Preparo il PDF…</p>
+    <div class="azioni" id="pdfAzioni"></div>
+    <p class="nota" id="pdfErrore"></p>
+    <div class="azioni"><button class="btn" data-chiudi>Chiudi</button></div>`);
   let file;
   try {
     await caricaJsPdf();
     const doc = creaPdf($('#stampa'));
     const nome = (R.nome || 'Ricetta').replace(/[^\p{L}\p{N} _-]/gu, '').replace(/\s+/g, ' ').trim() || 'Ricetta';
     file = new File([doc.output('blob')], `${nome}.pdf`, { type: 'application/pdf' });
-  } catch {
-    avviso('Non riesco a creare il PDF: controlla la connessione e riprova.');
+  } catch (e) {
+    $('#pdfStato', d).textContent = 'Non riesco a creare il PDF. Controlla la connessione a internet e riprova.';
+    $('#pdfErrore', d).textContent = `Dettaglio per l'assistenza: ${e?.message || e}`;
     return;
   }
-  const condividi = async () => {
-    try {
-      await navigator.share({ files: [file], title: file.name });
-      return true;
-    } catch (e) {
-      return e?.name === 'AbortError';
-    }
-  };
-  if (navigator.canShare?.({ files: [file] }) && (await condividi())) return;
-  // Se il telefono vuole un secondo tocco, o non sa condividere file: chiediamo di nuovo, oppure apriamo il PDF.
   const url = URL.createObjectURL(file);
-  apriDialogo(`<h2>🖨 Scheda pronta</h2>
-    <p>Il PDF della ricetta è pronto. Premi il tasto qui sotto e scegli <strong>Stampa</strong> (oppure "Salva su File", Mail, WhatsApp…).</p>
-    <div class="azioni">
-      ${navigator.canShare?.({ files: [file] }) ? '<button class="btn primario" id="pdfCondividi">Condividi o stampa</button>' : `<a class="btn primario" href="${url}" target="_blank" rel="noopener">Apri il PDF</a>`}
-      <button class="btn" data-chiudi>Chiudi</button>
-    </div>`);
-  const b = $('#pdfCondividi');
-  if (b) b.onclick = async () => { if (await condividi()) $('#dialogo').close(); };
+  const puoCondividere = !!navigator.canShare?.({ files: [file] });
+  $('#pdfStato', d).innerHTML = puoCondividere
+    ? 'Il PDF è pronto. Premi <strong>Condividi o stampa</strong> e nel menu scegli <strong>Stampa</strong> (oppure "Salva su File", Mail, WhatsApp…).'
+    : 'Il PDF è pronto. Premi <strong>Apri il PDF</strong>, poi il tasto Condividi e scegli <strong>Stampa</strong>.';
+  $('#pdfAzioni', d).innerHTML = `${puoCondividere ? '<button class="btn primario" id="pdfCondividi">📤 Condividi o stampa</button>' : ''}
+    <a class="btn ${puoCondividere ? '' : 'primario'}" href="${url}" target="_blank" rel="noopener">📄 Apri il PDF</a>`;
+  const b = $('#pdfCondividi', d);
+  if (b) b.onclick = () => {
+    // Nessuna attesa prima di share: l'iPhone vuole che parta subito dal tocco.
+    navigator.share({ files: [file], title: file.name })
+      .then(() => d.close())
+      .catch((e) => {
+        if (e?.name === 'AbortError') return;
+        $('#pdfErrore', d).textContent = `Il menu Condividi non si è aperto (${e?.name || e}). Prova con "Apri il PDF".`;
+      });
+  };
 }
 
 // ---------- Archivio
